@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brandon Huston — Find Your Highest-Leverage Move</title>
-<meta name="description" content="Strategic guidance and hands-on execution for ambitious founders ready to find the highest-leverage move and grow with more clarity, profit, and less chaos.">
-<meta property="og:title" content="Brandon Huston — Find Your Highest-Leverage Move">
-<meta property="og:description" content="Sharper offers, smarter marketing, AI-powered systems, and a business built to move faster without adding more to your plate.">
+<title>Brandon Huston — Know Exactly What to Focus on Next</title>
+<meta name="description" content="I help founders of online businesses doing $10k–$50k a month who know they could grow but feel pulled in every direction. A clear sequence of what to focus on first, then the systems that run it.">
+<meta property="og:title" content="Brandon Huston — Know Exactly What to Focus on Next">
+<meta property="og:description" content="I build the systems that turn what you’re already doing into revenue.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://brandonhuston.com/">
+<link rel="canonical" href="https://brandonhuston.com/">
 <meta name="theme-color" content="#0C0C0C">
 <link rel="icon" type="image/png" href="/logo-mark.png">
 <link rel="preload" href="/assets/fonts/kanit-normal-900-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,8 +17,13 @@
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/site.css?v=20261016-1">
 <style>
-  /* Odd card out in Quick wins sits centred under the pair, same width as the others */
-  @media (min-width:901px){#quick-wins .offer-card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc((100% - clamp(1.25rem,2.5vw,2rem)) / 2)}}
+  .hero-home .display-hero{white-space:normal;text-wrap:balance;line-height:.9;font-size:min(8vw,6rem);max-width:15ch;margin:0 auto}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:1rem 1.75rem;align-items:center;justify-content:center;margin-top:clamp(1.5rem,3vw,2.25rem)}
+  @media (min-width:901px){#ways-to-work .offer-card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc((100% - clamp(1.25rem,2.5vw,2rem)) / 2)}}
+  .lane-grid{max-width:1120px;margin:clamp(2.5rem,5vw,4rem) auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:clamp(1rem,2vw,1.5rem)}
+  .seq-list{max-width:1120px;margin:clamp(2.5rem,5vw,4.5rem) auto 0}
+  .seq-foot{max-width:1120px;margin:clamp(2rem,4vw,3rem) auto 0;display:flex;flex-wrap:wrap;gap:1rem 2.5rem;align-items:center;justify-content:space-between}
+  .proof-close .btn-row{justify-content:center}
 </style>
 </head>
 <body>
@@ -28,21 +34,24 @@
     <a class="brand" href="/" aria-label="Brandon Huston home"><span class="wordmark">Brandon Huston</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Site">
-      <a href="#ways-to-work">Work with me</a>
-      <a href="#proof">Previous work</a>
-      <a href="https://write.brandonhuston.com/">Tools</a>
-      <a href="/operator-profile/">Founder Advantage Blueprint</a>
-      <a href="/clips/">Short Clips</a>
-      <a class="btn btn-primary" href="/audit/">Get a free audit</a>
+      <a href="/sequence/">The Sequence</a>
+      <a href="/#ways-to-work">Work with me</a>
+      <a href="/#proof">Results</a>
+      <a href="/about/">About</a>
+      <a class="btn btn-primary" href="/scan/">Get your Scan</a>
     </nav>
   </header>
 
   <div class="hero-title-wrap">
-    <h1 class="display-hero steel" data-fade>Hi, i’m Brandon</h1>
+    <h1 class="display-hero steel" data-fade>Know exactly what to focus on next.</h1>
   </div>
 
   <div class="hero-intro">
-    <p class="hero-lead" data-fade data-delay="2">I help <em class="power-italic">ambitious founders</em> stop guessing what to do next and find the <em class="power-italic">highest-leverage</em> move to grow their business — with more <strong class="power-word">clarity</strong>, more <strong class="power-word">profit</strong>, and a whole lot less <strong class="power-word">chaos</strong>.</p>
+    <p class="hero-lead" data-fade data-delay="2">I help <em class="power-italic">founders of online businesses</em> doing $10k–$50k a month who know they could grow but feel <em class="power-italic">pulled in every direction</em>. I give you a clear <strong class="power-word">sequence</strong> of what to focus on first, then build the <strong class="power-word">systems</strong> that run it, so you grow revenue without adding more to your plate.</p>
+    <div class="hero-cta" data-fade data-delay="3">
+      <a class="btn btn-primary" href="https://cal.com/brandon-huston/fitcall20min">Book a fit call</a>
+      <a class="text-link" href="/scan/">Or start with a Scan <span aria-hidden="true">→</span></a>
+    </div>
   </div>
 
   <div class="hero-video" data-hero-video data-video-delay="1500" data-poster-still="/assets/video/hero-poster-last-clean.webp" data-fade data-delay="3" role="button" tabindex="0" aria-label="Replay the video">
@@ -57,37 +66,63 @@
   <div class="hero-follow" data-fade data-delay="4">
     <div class="signal-divider" aria-hidden="true"><span></span></div>
     <div class="hero-follow-row">
-      <p class="hero-follow-copy">Turn scattered ideas into a focused growth strategy — with sharper offers, smarter marketing, AI-powered systems, and a business built to move faster without adding more to your plate.</p>
+      <p class="hero-follow-copy">I build the systems that turn what you’re already doing into revenue.</p>
     </div>
   </div>
 </section>
 
-<!-- ============ FOUNDER ADVANTAGE BLUEPRINT ============ -->
-<section class="section sheet sheet--paper paper blueprint-section" id="founder-advantage">
-  <div class="blueprint-layout">
-    <div class="blueprint-copy">
-      <h2 class="title" data-fade data-delay="1">The Founder Advantage Blueprint</h2>
-      <div class="blueprint-prose" data-fade data-delay="2">
-        <p>You’re already a self-motivated, get-shit-done kind of person. But sometimes the bottleneck isn’t your strategy, your team, or your business — <strong>it’s that you’re operating in a way that works against your natural wiring.</strong></p>
-        <p>Your Founder Advantage Blueprint shows you, in precise detail, <strong>how you are built to lead, decide, work, create, communicate, and grow</strong> — so you can stop forcing what doesn’t fit and start operating at your actual highest level.</p>
-      </div>
-      <div class="btn-row" data-fade data-delay="3">
-        <a class="btn btn-primary" href="/operator-profile/">Get your blueprint</a>
-        <a class="text-link" href="/operator-profile/">See what’s inside <span aria-hidden="true">→</span></a>
-      </div>
+<!-- ============ THE PROBLEM ============ -->
+<section class="section sheet sheet--paper paper" id="problem">
+  <div class="detail-split">
+    <div class="detail-heading" data-fade>
+      <h2 class="title">Busy every day. Unsure it’s the right work.</h2>
     </div>
-    <a class="blueprint-visual" href="/operator-profile/" data-fade data-delay="2" aria-label="See the Founder Advantage Blueprint">
-      <img src="/assets/img/offers/founder-advantage-blueprint-1120.webp" srcset="/assets/img/offers/founder-advantage-blueprint-720.webp 720w, /assets/img/offers/founder-advantage-blueprint-1120.webp 1120w" sizes="(max-width: 900px) 100vw, 44vw" width="1120" height="1493" alt="A personalized founder operating blueprint open on a bright desk" loading="lazy" decoding="async">
-      <span class="blueprint-stamp">Built for one founder: you.</span>
-    </a>
+    <div class="detail-prose" data-fade data-delay="1">
+      <p>The revenue is real. You’re still doing everything, and you’re pulled in every direction.</p>
+      <p>Ads. The website. Email. Content. Every hack promises growth, and you can make a case for all of them.</p>
+      <p><strong>Growth comes from building the foundations in the right order.</strong> One stage at a time, each one systemized before you move to the next.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE SEQUENCE ============ -->
+<section class="section sheet sheet--dark" id="sequence">
+  <div class="section-heading">
+    <h2 class="display steel" data-fade data-delay="1">The Sequence</h2>
+    <p class="lead" data-fade data-delay="2">Foundations first. Ads come last.</p>
+  </div>
+  <ul class="detail-list seq-list" data-fade>
+    <li><strong>01 · Track</strong><span>Put the speedometer in first, so you can measure and diagnose. Analytics, Search Console, conversion tracking, ad attribution.</span></li>
+    <li><strong>02 · Message</strong><span>Get clear on the avatar and the words that speak to them.</span></li>
+    <li><strong>03 · Capture</strong><span>Collect emails everywhere. Opt-ins, lead magnets, DM automations.</span></li>
+    <li><strong>04 · Get Found</strong><span>SEO, AI search (AEO/GEO), and gap audit.</span></li>
+    <li><strong>05 · Convert</strong><span>Get the site ready for traffic. Speed, conversion rate optimization, average order value, checkout and booking flow.</span></li>
+    <li><strong>06 · Nurture</strong><span>Build email, social, and a feedback loop with customers. Welcome, abandoned cart/browse, post-purchase, repeat-buyer, VIP, and review-request sequences.</span></li>
+    <li><strong>07 · Automate</strong><span>Systemize what works so it runs without the owner.</span></li>
+    <li><strong>08 · Amplify</strong><span>Turn on ads, the gasoline. Only once the foundation can hold the traffic.</span></li>
+  </ul>
+  <div class="seq-foot" data-fade>
+    <p class="lead">The Sequence is tailored to your business. The Scan decides which stage comes first for you.</p>
+    <a class="text-link" href="/sequence/">See the method in depth <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<!-- ============ LANES ============ -->
+<section class="section sheet sheet--paper paper" id="your-business">
+  <div class="wrap center">
+    <h2 class="title" data-fade>What this looks like for your business</h2>
+  </div>
+  <div class="lane-grid">
+    <article class="story-beat" data-fade><h3>If you teach, coach, or create</h3><p>Turn the content you already make into reach and leads. Repurposing, distribution, DM automations.</p></article>
+    <article class="story-beat" data-fade data-delay="1"><h3>If you sell products online</h3><p>Make your numbers tell the truth and turn one-time buyers into repeat customers. Tracking, email flows, conversion.</p></article>
   </div>
 </section>
 
 <!-- ============ WAYS TO WORK ============ -->
 <section class="section sheet sheet--dark offers-section" id="ways-to-work">
   <div class="section-heading">
-    <h2 class="display steel" data-fade data-delay="1">Ways to work with me</h2>
-    <p class="lead" data-fade data-delay="2">Start with one clear move. Get hands-on help where it counts. Or bring me all the way inside the business.</p>
+    <h2 class="display steel" data-fade data-delay="1">Work with me</h2>
+    <p class="lead" data-fade data-delay="2">Start with the Scan. Then build it yourself with me guiding, or have me build it.</p>
     <p class="affordance" data-fade data-delay="3">Tap a card to see what you get</p>
   </div>
 
@@ -99,7 +134,7 @@
             <div class="card-id">
               <span class="numeral">01</span>
               <div class="meta">
-                <h3 class="h-sub">The Leverage Scan</h3>
+                <h3 class="h-sub">The Sequence Scan</h3>
               </div>
             </div>
             <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="false">See the offer</button>
@@ -107,32 +142,32 @@
           <div class="card-media">
             <img src="/assets/img/offers/leverage-scan-1440.webp" srcset="/assets/img/offers/leverage-scan-960.webp 960w, /assets/img/offers/leverage-scan-1440.webp 1440w" sizes="(max-width: 900px) 100vw, 50vw" width="1440" height="960" alt="A founder at his desk unsure which business priority to tackle next" loading="lazy" decoding="async">
           </div>
-          <p class="offer-tease">Find the move that matters before you spend another month fixing the wrong thing.</p>
+          <p class="offer-tease">A diagnostic of your business, plus one win done for you.</p>
         </div>
         <div class="face face-back">
           <div class="card-head">
             <div class="card-id">
               <span class="numeral">01</span>
               <div class="meta">
-                <h3 class="h-sub">The Leverage Scan</h3>
+                <h3 class="h-sub">The Sequence Scan</h3>
               </div>
             </div>
             <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="true">Turn it back</button>
           </div>
           <div class="back-body offer-back">
-            <h4 class="h-section">You have ten things you could fix. One of them matters more.</h4>
+            <h4 class="h-section">A real win, not homework.</h4>
             <div class="prose">
-              <p>In one focused Zoom call, I take a high-level look at your business, what’s working, what isn’t, and where the real leverage is hiding.</p>
-              <p>After the call, you get a several-page action brief with the highest-leverage moves you can put to work immediately.</p>
+              <p>I review your tracking, site, email and follow-up, SEO, and content and automation setup.</p>
+              <p>You get your biggest revenue leak with an estimated monthly dollar cost, and your personal Sequence map: what to focus on first and what comes next.</p>
             </div>
             <ul class="offer-details">
-              <li><strong>40 minutes</strong><span>Private Zoom call</span></li>
-              <li><strong>The full picture</strong><span>A high-level business read</span></li>
-              <li><strong>Your next moves</strong><span>Several-page action brief</span></li>
+              <li><strong>Your Sequence map</strong><span>What to focus on first, and what comes next</span></li>
+              <li><strong>Video walkthrough</strong><span>Recorded, so you can watch it again</span></li>
+              <li><strong>One done-for-you win</strong><span>Like repairing tracking or building a missing email flow</span></li>
             </ul>
             <div class="offer-action">
-              <span class="offer-price">$99</span>
-              <a class="btn btn-primary" href="/leverage-scan/">See the scan</a>
+              <span class="offer-price">$297</span>
+              <a class="btn btn-primary" href="/scan/">See the Scan</a>
             </div>
           </div>
         </div>
@@ -146,41 +181,40 @@
             <div class="card-id">
               <span class="numeral">02</span>
               <div class="meta">
-                <h3 class="h-sub">The Clarity Intensive</h3>
+                <h3 class="h-sub">Sequence Coaching</h3>
               </div>
             </div>
             <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="false">See the offer</button>
           </div>
-          <div class="card-media offer-photo-clarity">
-            <img src="/assets/img/offers/clarity-intensive-card-1120.webp" srcset="/assets/img/offers/clarity-intensive-card-720.webp 720w, /assets/img/offers/clarity-intensive-card-1120.webp 1120w" sizes="(max-width: 900px) 100vw, 50vw" width="1120" height="1120" alt="Brandon studying a business growth map on a glass strategy wall" loading="lazy" decoding="async">
+          <div class="card-media offer-photo-brandon">
+            <img src="/assets/img/offers/private-mentorship-card-v2-1440.webp" srcset="/assets/img/offers/private-mentorship-card-v2-960.webp 960w, /assets/img/offers/private-mentorship-card-v2-1440.webp 1440w" sizes="(max-width: 900px) 100vw, 50vw" width="1440" height="960" alt="Brandon Huston seated at his desk, ready for a private coaching conversation" loading="lazy" decoding="async">
           </div>
-          <p class="offer-tease">Two weeks. Two 90-minute conversations. One Clarity Map that shows you what comes next—and why.</p>
+          <p class="offer-tease">You build. I guide. One stage at a time.</p>
         </div>
         <div class="face face-back">
           <div class="card-head">
             <div class="card-id">
               <span class="numeral">02</span>
               <div class="meta">
-                <h3 class="h-sub">The Clarity Intensive</h3>
+                <h3 class="h-sub">Sequence Coaching</h3>
               </div>
             </div>
             <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="true">Turn it back</button>
           </div>
           <div class="back-body offer-back">
-            <h4 class="h-section">Two conversations. One supported next move.</h4>
+            <h4 class="h-section">Your full Sequence map, worked in order.</h4>
             <div class="prose">
-              <p>Before we meet, you send the numbers, offers, acquisition path, site, calendar, responsibilities, and the decision you keep circling. I read it before our first call.</p>
-              <p>Then we meet twice across two weeks: first to read the business, then to find the operating pattern keeping the constraint in place.</p>
+              <p>I lay out your full Sequence map in order, then work it with you one stage at a time.</p>
+              <p>You build. I guide. The natural next step after the Scan.</p>
             </div>
             <ul class="offer-details">
-              <li><strong>Days 1–3</strong><span>I read the evidence</span></li>
-              <li><strong>Call 1 · 90 min</strong><span>The business</span></li>
-              <li><strong>Call 2 · 90 min</strong><span>You, the operator</span></li>
-              <li><strong>Days 9–12</strong><span>Clarity Map + recorded walkthrough</span></li>
+              <li><strong>Two 1:1 calls a month</strong><span>Private, with me</span></li>
+              <li><strong>Async support</strong><span>Between calls</span></li>
+              <li><strong>I review your work</strong><span>Stage by stage, as you build it</span></li>
             </ul>
             <div class="offer-action">
-              <span class="offer-price">$2,500</span>
-              <a class="btn btn-primary" href="/clarity-intensive/">See the intensive</a>
+              <span class="offer-price">$1,500<span>/month · founding price</span></span>
+              <a class="btn btn-primary" href="/coaching/">See Coaching</a>
             </div>
           </div>
         </div>
@@ -194,54 +228,7 @@
             <div class="card-id">
               <span class="numeral">03</span>
               <div class="meta">
-                <h3 class="h-sub">Private 1:1 Mentorship</h3>
-              </div>
-            </div>
-            <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="false">See the offer</button>
-          </div>
-          <div class="card-media offer-photo-brandon">
-            <img src="/assets/img/offers/private-mentorship-card-v2-1440.webp" srcset="/assets/img/offers/private-mentorship-card-v2-960.webp 960w, /assets/img/offers/private-mentorship-card-v2-1440.webp 1440w" sizes="(max-width: 900px) 100vw, 50vw" width="1440" height="960" alt="Brandon Huston seated at his desk, ready for a private mentoring conversation" loading="lazy" decoding="async">
-          </div>
-          <p class="offer-tease">Make sharper decisions with somebody beside you who has built, run, and sold the thing.</p>
-        </div>
-        <div class="face face-back">
-          <div class="card-head">
-            <div class="card-id">
-              <span class="numeral">03</span>
-              <div class="meta">
-                <h3 class="h-sub">Private 1:1 Mentorship</h3>
-              </div>
-            </div>
-            <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="true">Turn it back</button>
-          </div>
-          <div class="back-body offer-back">
-            <h4 class="h-section">Know what to work on next. And why.</h4>
-            <div class="prose">
-              <p>Ads. The website. An email funnel. Another hire. You can make a case for all of them, but each one costs time and money—and you have to decide what comes first.</p>
-              <p>We look at the whole business, choose the work with the strongest reason to come first, and define what we expect to change. You do the work with clear direction. When you want me inside the business, hands-on implementation is available at a separately scoped cost.</p>
-            </div>
-            <ul class="offer-details">
-              <li><strong>Whole-business view</strong><span>Offers, marketing, money, and operations</span></li>
-              <li><strong>Clear priorities</strong><span>What comes first—and what can wait</span></li>
-              <li><strong>Measured progress</strong><span>Set the baseline, do the work, review what changed</span></li>
-            </ul>
-            <div class="offer-action">
-              <span class="offer-price">$1,750<span>/month</span></span>
-              <a class="btn btn-primary" href="/private-mentorship/">See the mentorship</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <article class="offer-card" data-flip data-fade data-delay="1">
-      <div class="flip-inner">
-        <div class="face face-front">
-          <div class="card-head">
-            <div class="card-id">
-              <span class="numeral">04</span>
-              <div class="meta">
-                <h3 class="h-sub">The Founder’s Right Hand</h3>
+                <h3 class="h-sub">Sequence Build</h3>
               </div>
             </div>
             <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="false">See the offer</button>
@@ -249,31 +236,32 @@
           <div class="card-media">
             <img src="/assets/img/offers/founders-right-hand-card-1440.webp" srcset="/assets/img/offers/founders-right-hand-card-960.webp 960w, /assets/img/offers/founders-right-hand-card-1440.webp 1440w" sizes="(max-width: 900px) 100vw, 50vw" width="1440" height="960" alt="Brandon and a founder working side by side at a round wood table" loading="lazy" decoding="async">
           </div>
-          <p class="offer-tease">For 45 days, I work on one business: yours.</p>
+          <p class="offer-tease">I build each stage of your Sequence for you.</p>
         </div>
         <div class="face face-back">
           <div class="card-head">
             <div class="card-id">
-              <span class="numeral">04</span>
+              <span class="numeral">03</span>
               <div class="meta">
-                <h3 class="h-sub">The Founder’s Right Hand</h3>
+                <h3 class="h-sub">Sequence Build</h3>
               </div>
             </div>
             <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="true">Turn it back</button>
           </div>
           <div class="back-body offer-back">
-            <h4 class="h-section">For 45 days, your business becomes my job.</h4>
+            <h4 class="h-section">I build. One stage at a time.</h4>
             <div class="prose">
-              <p>For 45 days, I step in as your interim chief of staff. I get inside the numbers, offers, marketing, and systems, find the constraint, make the decisions with you, and do the work that closes it.</p>
-              <p>I take one client at a time. We touch base whenever the work requires it. No junior handoff.</p>
+              <p>I act as your fractional operator and build each stage of your Sequence, one stage at a time, with a fixed scope for each.</p>
+              <p>For founders doing $25k–$50k a month.</p>
             </div>
             <ul class="offer-details">
-              <li><strong>One business</strong><span>Yours</span></li>
-              <li><strong>45 days</strong><span>Strategy, decisions, and direct execution</span></li>
+              <li><strong>Email and SMS flows</strong><span>Plus DM automations</span></li>
+              <li><strong>Content repurposing systems</strong><span>Long-form into shorts across platforms</span></li>
+              <li><strong>Tracking, site, reviews</strong><span>Tracking setup, site rebuilds, review-generation systems</span></li>
             </ul>
             <div class="offer-action">
-              <span class="offer-price">$12,500</span>
-              <a class="btn btn-primary" href="/founders-right-hand/">See the engagement</a>
+              <span class="offer-price">$3,000–$5,000<span>/month</span></span>
+              <a class="btn btn-primary" href="/build/">See the Build</a>
             </div>
           </div>
         </div>
@@ -283,217 +271,16 @@
   <p class="lead center" data-fade style="max-width:44rem;margin:clamp(2rem,4vw,3rem) auto 0;color:var(--ink-muted);">Yes, I build alongside AI. The images above were made with AI, too.</p>
 </section>
 
-<!-- Quick wins: fast-turnaround offers. Headline options: "Quick wins, fast turnaround" / "Fixes you can use this week" / "Small price. Fast answers." -->
-<section class="section sheet sheet--paper paper" id="quick-wins">
-  <div class="wrap center">
-    <h2 class="title" data-fade>Quick wins, fast turnaround</h2>
-    <p class="lead" data-fade data-delay="1" style="margin:1.15rem auto 0">Not ready for a bigger engagement? Start with one fast, focused fix.</p>
-  </div>
-  <div class="offer-grid">
-    <article class="offer-card" data-flip data-fade>
-      <div class="flip-inner">
-        <div class="face face-front">
-          <a class="card-hit" href="/teardown/" tabindex="-1" aria-hidden="true"></a>
-          <div class="card-head">
-            <div class="card-id">
-              <span class="numeral">01</span>
-              <div class="meta">
-                <h3 class="h-sub">Landing Page Teardown</h3>
-              </div>
-            </div>
-            <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="false">See the offer</button>
-          </div>
-          <div class="card-media">
-            <img src="/assets/img/work/holy-wow-cacao-1440.webp" srcset="/assets/img/work/holy-wow-cacao-960.webp 960w, /assets/img/work/holy-wow-cacao-1440.webp 1440w" sizes="(max-width: 900px) 100vw, 50vw" width="1440" height="960" alt="Holy Wow Cacao homepage" loading="lazy" decoding="async">
-          </div>
-          <p class="offer-tease">Turn more visitors into signups. <a class="see-link" href="/teardown/">See the teardown →</a></p>
-        </div>
-        <div class="face face-back">
-          <a class="card-hit" href="/teardown/" tabindex="-1" aria-hidden="true"></a>
-          <div class="card-head">
-            <div class="card-id">
-              <span class="numeral">01</span>
-              <div class="meta">
-                <h3 class="h-sub">Landing Page Teardown</h3>
-              </div>
-            </div>
-            <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="true">Turn it back</button>
-          </div>
-          <div class="back-body offer-back">
-            <h4 class="h-section">Checklist, prioritized fixes, and paste-ready copy.</h4>
-            <div class="prose">
-              <p>People land on your page, read for a few seconds, and leave. Usually it’s two or three fixable things. You get the fixes, written and ready to paste, within 24 hours.</p>
-            </div>
-            <ul class="offer-details">
-              <li><strong>7-point checklist</strong><span>What decides a signup</span></li>
-              <li><strong>Prioritized fixes</strong><span>The expensive leak first</span></li>
-              <li><strong>Paste-ready copy</strong><span>Headline, subhead, and calls to action</span></li>
-            </ul>
-            <div class="offer-action">
-              <span class="offer-price">$49</span>
-              <a class="btn btn-primary" href="/teardown/">See the teardown →</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <article class="offer-card" data-flip data-fade data-delay="1">
-      <div class="flip-inner">
-        <div class="face face-front">
-          <a class="card-hit" href="/ai-visibility-audit/" tabindex="-1" aria-hidden="true"></a>
-          <div class="card-head">
-            <div class="card-id">
-              <span class="numeral">02</span>
-              <div class="meta">
-                <h3 class="h-sub">AI Visibility Audit</h3>
-              </div>
-            </div>
-            <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="false">See the offer</button>
-          </div>
-          <div class="card-media">
-            <img src="/assets/img/offers/ai-visibility-audit-card-1440.webp" srcset="/assets/img/offers/ai-visibility-audit-card-960.webp 960w, /assets/img/offers/ai-visibility-audit-card-1440.webp 1440w" sizes="(max-width: 900px) 100vw, 50vw" width="1440" height="960" alt="A founder at a dark desk, reading an AI answer on a laptop" loading="lazy" decoding="async">
-          </div>
-          <p class="offer-tease">See whether ChatGPT recommends you, or the competitor who got there first. <a class="see-link" href="/ai-visibility-audit/">See the audit →</a></p>
-        </div>
-        <div class="face face-back">
-          <a class="card-hit" href="/ai-visibility-audit/" tabindex="-1" aria-hidden="true"></a>
-          <div class="card-head">
-            <div class="card-id">
-              <span class="numeral">02</span>
-              <div class="meta">
-                <h3 class="h-sub">AI Visibility Audit</h3>
-              </div>
-            </div>
-            <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="true">Turn it back</button>
-          </div>
-          <div class="back-body offer-back">
-            <h4 class="h-section">When buyers ask an AI, it names only a few brands.</h4>
-            <div class="prose">
-              <p>I run real buyer questions for your category through ChatGPT, Perplexity, Gemini, and Claude, then check the pages those answers cite.</p>
-              <p>You get a scorecard of where you appear, which competitors show up instead, and drafted fixes you can publish. A PDF, within 3 business days.</p>
-            </div>
-            <ul class="offer-details">
-              <li><strong>8–10 questions</strong><span>Run through the AI engines</span></li>
-              <li><strong>A scorecard</strong><span>Where you appear, and who shows up instead</span></li>
-              <li><strong>Drafted fixes</strong><span>Pages, schema, and listings to claim</span></li>
-            </ul>
-            <div class="offer-action">
-              <span class="offer-price">$99</span>
-              <a class="btn btn-primary" href="/ai-visibility-audit/">See the audit →</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <article class="offer-card" data-flip data-fade id="podcast-clips">
-      <div class="flip-inner">
-        <div class="face face-front">
-          <a class="card-hit" href="/clips/" tabindex="-1" aria-hidden="true"></a>
-          <div class="card-head">
-            <div class="card-id">
-              <span class="numeral">03</span>
-              <div class="meta">
-                <h3 class="h-sub">Long-form to short-form</h3>
-              </div>
-            </div>
-            <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="false">See the offer</button>
-          </div>
-          <div class="card-media">
-            <img src="/assets/img/offers/podcast-clips-card-1440.webp" srcset="/assets/img/offers/podcast-clips-card-960.webp 960w, /assets/img/offers/podcast-clips-card-1440.webp 1440w" sizes="(max-width: 900px) 100vw, 50vw" width="1440" height="960" alt="Three finished vertical clips with burned-in captions" loading="lazy" decoding="async">
-          </div>
-          <p class="offer-tease">Get 5 captioned clips from one long video, ready to post. <a class="see-link" href="/clips/">See the clips →</a></p>
-        </div>
-        <div class="face face-back">
-          <a class="card-hit" href="/clips/" tabindex="-1" aria-hidden="true"></a>
-          <div class="card-head">
-            <div class="card-id">
-              <span class="numeral">03</span>
-              <div class="meta">
-                <h3 class="h-sub">Long-form to short-form</h3>
-              </div>
-            </div>
-            <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="true">Turn it back</button>
-          </div>
-          <div class="back-body offer-back">
-            <h4 class="h-section">One video in. Five finished clips out.</h4>
-            <div class="prose">
-              <p>Send me a long-form video. I cut the five strongest moments into short clips with captions, ready for TikTok, Reels and Shorts, in 3 days or less.</p>
-            </div>
-            <ul class="offer-details">
-              <li><strong>5 clips</strong><span>Captioned and ready to post</span></li>
-              <li><strong>3 days or less</strong><span>From the moment I have your video</span></li>
-              <li><strong>Up to 2 revisions</strong><span>Or unlimited videos for $299/month</span></li>
-            </ul>
-            <div class="offer-action">
-              <span class="offer-price">$95</span>
-              <a class="btn btn-primary" href="/clips/">See the clips →</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
-    <article class="offer-card" data-flip data-fade data-delay="1" id="writing-studio">
-      <div class="flip-inner">
-        <div class="face face-front">
-          <a class="card-hit" href="https://write.brandonhuston.com/" tabindex="-1" aria-hidden="true"></a>
-          <div class="card-head">
-            <div class="card-id">
-              <span class="numeral">04</span>
-              <div class="meta">
-                <h3 class="h-sub">Abundanc3 Alch3my<br>Writing Studio</h3>
-              </div>
-            </div>
-            <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="false">See the offer</button>
-          </div>
-          <div class="card-media">
-            <img src="/assets/img/offers/writing-studio-card-1440.webp" srcset="/assets/img/offers/writing-studio-card-960.webp 960w, /assets/img/offers/writing-studio-card-1440.webp 1440w" sizes="(max-width: 900px) 100vw, 50vw" width="1440" height="960" alt="The Writing Studio with a hook pattern dropped into the draft" loading="lazy" decoding="async">
-          </div>
-          <p class="offer-tease">Quick wins, fast turnaround: hooks, emails and posts that get read. <a class="see-link" href="https://write.brandonhuston.com/">Start writing →</a></p>
-        </div>
-        <div class="face face-back">
-          <a class="card-hit" href="https://write.brandonhuston.com/" tabindex="-1" aria-hidden="true"></a>
-          <div class="card-head">
-            <div class="card-id">
-              <span class="numeral">04</span>
-              <div class="meta">
-                <h3 class="h-sub">Abundanc3 Alch3my<br>Writing Studio</h3>
-              </div>
-            </div>
-            <button class="btn btn-pill" type="button" data-flip-btn aria-expanded="true">Turn it back</button>
-          </div>
-          <div class="back-body offer-back">
-            <h4 class="h-section">Pick a hook. Build the draft. Check it before it ships.</h4>
-            <div class="prose">
-              <p>Built from my own copywriting playbook. Pick what you're writing, tap a proven hook, and build the promise, body and one clear ask, step by step. Free to use. Pro adds an AI helper.</p>
-            </div>
-            <ul class="offer-details">
-              <li><strong>62 hook patterns</strong><span>Tap one and it drops into your draft</span></li>
-              <li><strong>Easy mode</strong><span>Tick your picks, then Write it for me</span></li>
-              <li><strong>AI helper</strong><span>20 free AI actions, then Pro</span></li>
-            </ul>
-            <div class="offer-action">
-              <span class="offer-price">Free · Pro $15/mo</span>
-              <a class="btn btn-primary" href="https://write.brandonhuston.com/">Start writing →</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
-  </div>
-</section>
-
-
 <!-- ============ ABOUT ============ -->
 <section class="section sheet sheet--paper paper about-bridge" id="about">
   <div class="about-bridge-layout">
     <div>
-      <h2 class="title" data-fade data-delay="1">I don’t just diagnose the problem. I know how to build the fix.</h2>
+      <h2 class="title" data-fade data-delay="1">Foundations before tricks.</h2>
     </div>
     <div class="about-bridge-copy" data-fade data-delay="2">
-      <p>I built The Spinsterz from the ground up, ran it for roughly eighteen years, grew it into a seven-figure business, and eventually sold it.</p>
-      <p>Since then I’ve kept building: websites, offers, funnels, email systems, operational systems, automations, and AI-driven products and workflows.</p>
+      <p>I started a product brand on eBay, ran it for 18 years, and sold it. Then I scaled it from $225k to $1.2M in 3 years, at a 37% net margin.</p>
+      <p>I can balance on a slackline on one foot, spin a hula hoop on the other, and juggle three clubs. I didn’t learn it all at once. Years of slackline. Then years of juggling. Then years of hooping. Then two together. Then the third.</p>
+      <p>Business works the same way.</p>
       <a class="text-link" href="/about/">More about me <span aria-hidden="true">→</span></a>
     </div>
   </div>
@@ -605,7 +392,10 @@
 
   <div class="proof-close" data-fade>
     <h2 class="title steel">Let’s make the business feel lighter — and work better.</h2>
-    <a class="btn btn-primary" href="/audit/">Get a free audit</a>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="https://cal.com/brandon-huston/fitcall20min">Book a fit call</a>
+      <a class="btn btn-ghost" href="/scan/">Or start with a Scan</a>
+    </div>
   </div>
 </section>
 
@@ -613,21 +403,11 @@
 <footer class="site-footer">
   <div class="col">
     <a class="brand" href="/" aria-label="Brandon Huston home"><span class="wordmark">Brandon Huston</span></a>
-    <p class="tagline">Find the highest-leverage move. Then make it real.</p>
+    <p class="tagline">Foundations first. Ads come last.</p>
   </div>
-  <div class="links">
-    <a href="/about/">About</a>
-    <a href="/operator-profile/">The Founder Advantage Blueprint</a>
-    <a href="/teardown/">Landing Page Teardown</a>
-    <a href="/ai-visibility-audit/">AI Visibility Audit</a>
-    <a href="/clips/">Short Clips</a>
-    <a href="#ways-to-work">Ways to work with me</a>
-    <a href="/audit/">Get a free audit</a>
-    <span class="copy">© 2026 Brandon Huston</span>
-  </div>
+  <div class="links"><a href="/about/">About</a><a href="/sequence/">The Sequence</a><a href="/scan/">The Sequence Scan</a><a href="/coaching/">Sequence Coaching</a><a href="/build/">Sequence Build</a><a href="/tools/">Tools</a><a href="https://cal.com/brandon-huston/fitcall20min">Book a fit call</a><span class="copy">© 2026 Brandon Huston</span></div>
 </footer>
 
 <script src="/assets/js/site.js?v=20260912-3" defer></script>
-<script src="/assets/js/audit-popup.js" defer></script>
 </body>
 </html>
