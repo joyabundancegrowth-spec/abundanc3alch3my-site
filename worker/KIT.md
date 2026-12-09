@@ -26,7 +26,7 @@ Query-string authentication is not accepted by these endpoints. Every response i
 
 The kit token is strictly read-only: it cannot authenticate order, confirm, upsell, downsell, kit-token issuance or the existing submission endpoint. The kit review box prepares an email locally for the buyer to send; it makes no API write and includes neither token in the message. The original thanks-page submission box still uses the original order credential and purchase checks. No charge, seat, Stripe or webhook-payment logic was changed.
 
-**Recommended payment follow-up, not implemented:** refuse a later yes after a recorded no and apply an approved upsell time window. Those require Brandon's separate charge-logic decision. Refund/dispute access revocation is also unchanged.
+**Decline protection:** a recorded no prevents later yes and confirmation attempts for that same offer, with no provider call or seat reservation. Sprint no still allows Solo yes. A card decline is separate and can retry. Recommended follow-up: an approximately 60-minute upsell window, requiring a separate approved policy. No time window is implemented.
 
 ## Buyer tools and manual delivery
 

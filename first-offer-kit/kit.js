@@ -15,7 +15,11 @@
   function api(path, options) {
     return fetch(apiBase + path, options || {}).then(function (response) {
       return response.json().catch(function () { return {}; }).then(function (data) {
-        if (!response.ok) throw new Error(data.error || "Something went wrong.");
+        if (!response.ok) {
+          var error = new Error(data.error || "Something went wrong.");
+          error.next = data.next;
+          throw error;
+        }
         return data;
       });
     });
@@ -228,6 +232,10 @@
         return;
       }
       setText("buyer-email", order.email);
+      if (order.decisions && order.decisions[sku] === "no") {
+        showDeclinedOffer();
+        return;
+      }
       var other = sku === "sprint" ? "solo" : "sprint";
       if ((order.owned || []).some(function (item) { return item.sku === other; })) {
         status.textContent = "You already chose the other option.";
@@ -277,6 +285,7 @@
       }).catch(function (error) {
         status.textContent = error.message;
         yes.disabled = false;
+        if (error.next === "checkout") showDeclinedOffer();
       });
     });
 
@@ -292,6 +301,13 @@
         location.href = next;
       });
     });
+
+    function showDeclinedOffer() {
+      status.textContent = "That offer was declined. To buy it, start a new checkout.";
+      yes.hidden = true;
+      var restart = document.getElementById("offer-restart");
+      if (restart) restart.hidden = false;
+    }
   }
 
   function authenticate(clientSecret) {

@@ -199,8 +199,9 @@ test("upsell yes is one off-session charge, no is not a charge, and a second yes
   assert.equal(declined.data.next, "downsell");
   assert.equal(stripe.state.calls.filter((call) => call.fields?.metadata?.sku === "sprint").length, 0);
 
+  const yesPaid = await payForKit(env, stripe);
   const bought = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", {
-    orderToken: paid.orderToken,
+    orderToken: yesPaid.orderToken,
     decision: "yes",
   });
   assert.equal(bought.data.status, "succeeded");
@@ -211,18 +212,45 @@ test("upsell yes is one off-session charge, no is not a charge, and a second yes
   assert.equal(sprintCall.fields.amount, 19700);
 
   const again = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", {
-    orderToken: paid.orderToken,
+    orderToken: yesPaid.orderToken,
     decision: "yes",
   });
   assert.equal(again.data.status, "succeeded");
   assert.equal(stripe.state.calls.filter((call) => call.fields?.metadata?.sku === "sprint").length, 1);
 
   const downsell = await call(env, stripe, "POST", "/api/first-offer-kit/downsell", {
-    orderToken: paid.orderToken,
+    orderToken: yesPaid.orderToken,
     decision: "yes",
   });
   assert.equal(downsell.data.status, "skipped");
   assert.equal(stripe.state.calls.filter((call) => call.fields?.metadata?.sku === "solo").length, 0);
+});
+
+for (const [sku, endpoint] of [["sprint", "upsell"], ["solo", "downsell"]]) {
+  test(`${sku}: a recorded no refuses later yes and confirm without provider calls or seats`, async () => {
+    const env = testEnv();
+    const stripe = mockStripe();
+    const paid = await payForKit(env, stripe);
+    await call(env, stripe, "POST", `/api/first-offer-kit/${endpoint}`, { orderToken: paid.orderToken, decision: "no" });
+    let providerCalls = 0;
+    const forbiddenProvider = new Proxy({}, { get: () => async () => { providerCalls += 1; throw new Error("must not call Stripe"); } });
+    const seatsBefore = await env.store.snapshot(6);
+    for (const suffix of ["", "/confirm"]) {
+      const response = await call(env, forbiddenProvider, "POST", `/api/first-offer-kit/${endpoint}${suffix}`, { orderToken: paid.orderToken, decision: "yes" });
+      assert.equal(response.status, 409);
+      assert.deepEqual(response.data, { error: "That offer was declined. To buy it, start a new checkout.", next: "checkout" });
+    }
+    assert.equal(providerCalls, 0);
+    assert.deepEqual(await env.store.snapshot(6), seatsBefore);
+    assert.equal((await env.store.getOrder(paid.orderToken)).decisions[sku], "no");
+  });
+}
+
+test("offer pages provide a restart link after a declined offer", async () => {
+  for (const page of ["upsell", "downsell"]) {
+    const html = await readFile(join(root, "first-offer-kit", page, "index.html"), "utf8");
+    assert.match(html, /id="offer-restart" href="\/first-offer-kit\/" hidden/);
+  }
 });
 
 test("authentication-required upsell returns a client secret and confirms once", async () => {
@@ -543,7 +571,8 @@ test("back navigation cannot buy both the Sprint and Solo", async () => {
   const solo = await call(other, otherStripe, "POST", "/api/first-offer-kit/downsell", { orderToken: buyer.orderToken, decision: "yes" });
   assert.equal(solo.data.status, "succeeded");
   const sprint = await call(other, otherStripe, "POST", "/api/first-offer-kit/upsell", { orderToken: buyer.orderToken, decision: "yes" });
-  assert.equal(sprint.data.status, "skipped");
+  assert.equal(sprint.status, 409);
+  assert.equal(sprint.data.next, "checkout");
   assert.equal(otherStripe.state.intents.filter((intent) => intent.metadata?.sku === "sprint").length, 0);
 });
 

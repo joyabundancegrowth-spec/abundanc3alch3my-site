@@ -28,9 +28,10 @@ const JSON_LIMIT = 200000;
 const UNKNOWN_COPY = "We could not confirm whether the card was charged. Press Yes again to check the same payment. A second charge is not started while this one is still open.";
 
 export class HttpError extends Error {
-  constructor(status, message) {
+  constructor(status, message, details = {}) {
     super(message);
     this.status = status;
+    Object.assign(this, details);
   }
 }
 
@@ -57,7 +58,7 @@ export async function handleRequest(request, env, deps = {}) {
         error: error instanceof Error ? error.message : String(error),
       }));
     }
-    return json({ error: message }, status, cors);
+    return json({ error: message, ...(error.next ? { next: error.next } : {}), ...(error.code ? { code: error.code } : {}) }, status, cors);
   }
 }
 
@@ -295,7 +296,6 @@ async function getOrder(store, token) {
 
 async function postDecision(request, env, deps, store, sku) {
   const ledger = store || requireStore(env, deps);
-  const { items, stripe } = await loadStripeItems(env, deps);
   const { data } = await readJson(request);
   const order = await requirePaidOrder(ledger, data.orderToken);
   if (data.decision === "no") {
@@ -305,14 +305,23 @@ async function postDecision(request, env, deps, store, sku) {
     return { status: "declined", next: sku === "sprint" ? "downsell" : "thanks" };
   }
   if (data.decision !== "yes") throw new HttpError(400, "Choose yes or no.");
-  return startOfferCharge(ledger, stripe, items, order, sku);
+  assertNotDeclined(order, sku);
+  const { items, stripe } = await loadStripeItems(env, deps);
+  return startOfferCharge(ledger, stripe, items, await ledger.getOrder(order.token), sku);
+}
+
+function assertNotDeclined(order, sku) {
+  if (order.decisions?.[sku] === "no") {
+    throw new HttpError(409, "That offer was declined. To buy it, start a new checkout.", { next: "checkout" });
+  }
 }
 
 async function postDecisionConfirm(request, env, deps, store, sku) {
   const ledger = store || requireStore(env, deps);
-  const { stripe } = await loadStripeItems(env, deps);
   const { data } = await readJson(request);
   const order = await requirePaidOrder(ledger, data.orderToken);
+  assertNotDeclined(order, sku);
+  const { stripe } = await loadStripeItems(env, deps);
   if (order[sku]?.status === "succeeded") return { status: "succeeded", next: "thanks" };
   const block = choiceBlocks(order, sku);
   if (block === "bought") return { status: "skipped", next: "thanks" };
@@ -322,6 +331,7 @@ async function postDecisionConfirm(request, env, deps, store, sku) {
 }
 
 async function startOfferCharge(ledger, stripe, items, order, sku) {
+  assertNotDeclined(order, sku);
   const block = choiceBlocks(order, sku);
   if (block === "bought") return { status: "skipped", next: "thanks" };
   if (block === "open") {
