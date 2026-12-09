@@ -28,7 +28,7 @@ async function fixture(status = "succeeded", bumps = {}) {
   for (const [sku, bumpStatus] of Object.entries(bumps)) {
     await store.updateOrder(token, (order) => { order.lines[sku].status = bumpStatus; return order; });
   }
-  return { store, token: (await store.getOrder(token)).kitToken, orderToken: token };
+  return { ALLOW_STUB_KIT: "1", store, token: (await store.getOrder(token)).kitToken, orderToken: token };
 }
 
 function get(env, suffix = "", token = env.token, headers = {}) {
@@ -112,7 +112,7 @@ test("bump instructions appear only for that order's succeeded bump lines", asyn
   }
   const token = newToken();
   for (const status of ["pending", "failed", "processing"]) {
-    const env = { token, store: { getOrderByKitToken: async () => ({ checkout: { status: "succeeded" }, lines: { kit: { status: "succeeded" }, blueprint: { status }, voice: { status } } }) } };
+    const env = { ALLOW_STUB_KIT: "1", token, store: { getOrderByKitToken: async () => ({ checkout: { status: "succeeded" }, lines: { kit: { status: "succeeded" }, blueprint: { status }, voice: { status } } }) } };
     const kit = await (await get(env)).json();
     assert.deepEqual(kit.bumps, []);
   }
@@ -260,6 +260,26 @@ test("binding-store refund lookup backfills old KV mirrors and verifies the ledg
 test("public content is flagged as a contract-only stub", () => {
   assert.equal(KIT_CONTENT_IS_STUB, true);
   assert.ok(prompts.every((step) => step.prompt.startsWith("STUB PROMPT")));
+});
+
+test("production kit endpoints never serve stub text without the explicit local override", async () => {
+  const env = await fixture();
+  for (const value of [undefined, "0", 1]) {
+    env.ALLOW_STUB_KIT = value;
+    for (const suffix of ["", "/download", "/download?format=html"]) {
+      const response = await get(env, suffix);
+      assert.equal(response.status, 503);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+      assert.deepEqual(await response.json(), { error: "Kit content is being updated. Email hello@brandonhuston.com." });
+    }
+  }
+});
+
+test("ALLOW_STUB_KIT string override permits stub JSON and downloads for local tests", async () => {
+  const env = await fixture();
+  for (const suffix of ["", "/download", "/download?format=html"]) {
+    assert.equal((await get(env, suffix)).status, 200);
+  }
 });
 
 test("original thanks-page voice review submission still requires the purchased review", async () => {

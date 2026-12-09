@@ -18,7 +18,7 @@ import {
   otherSku,
 } from "./merge.js";
 import { newToken, publicOrder, stageOf } from "./orders.js";
-import { kitBundle, kitForOrder } from "./kit-content.js";
+import { KIT_CONTENT_IS_STUB, kitBundle, kitForOrder } from "./kit-content.js";
 import { kitHtmlDocument } from "./kit-format.js";
 import { createBindingStore, createMemoryStore } from "./store.js";
 import { createStripe, validatePrice, verifyStripeSignature } from "./stripe.js";
@@ -77,6 +77,9 @@ async function route(request, url, env, deps) {
   if (request.method === "GET" && (path === "/api/first-offer-kit/kit" || path === "/api/first-offer-kit/kit/download")) {
     const ledger = store || requireStore(env, deps);
     const order = await requireKitOrder(request, ledger);
+    if (KIT_CONTENT_IS_STUB && env.ALLOW_STUB_KIT !== "1") {
+      throw new HttpError(503, "Kit content is being updated. Email hello@brandonhuston.com.");
+    }
     if (path.endsWith("/download")) {
       const format = url.searchParams.get("format") || "md";
       if (format !== "md" && format !== "html") throw new HttpError(400, "Choose a Markdown or HTML download.");

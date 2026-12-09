@@ -153,3 +153,9 @@ The Stripe webhook endpoint must also listen to `charge.refunded`. This code cha
 New orders have a checkout-PaymentIntent lookup in PURCHASES. Older KV order mirrors can locate a candidate; the authoritative order ledger verifies the PaymentIntent before revocation. Charge metadata is a fallback, also checked against the checkout id. Full refunds are recognized by the full-refund flag or cumulative refunded amount reaching the charge amount. Partial refunds and Sprint/Solo refunds leave kit access in place. Refunded kit status cannot be restored by a delayed success event or stale order write.
 
 Individual `refund.created` / `refund.updated` events are not used: they do not reliably carry the cumulative charge-refund total needed to distinguish a full checkout refund. Listen to `charge.refunded`. Disputes and a payment time window remain separate follow-ups.
+
+## Runtime stub protection
+
+The box deployment script, maintained outside this repository, injects the real private module. No deploy script is added here. A direct Wrangler deploy from this repository uploads the stub; paid kit JSON and both downloads then return 503 instead of exposing placeholder text. Do not use direct deployment for a release.
+
+`ALLOW_STUB_KIT=1` is only for tests and `npm run local`, which set it explicitly. Keep that override unset in production. The real injected module exports a false stub flag and does not need the override. This runtime check supplements launch-check; it does not replace the private-content injection step.

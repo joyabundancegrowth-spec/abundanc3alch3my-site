@@ -25,6 +25,7 @@ const types = {
 
 const memory = createMemoryStore();
 const env = {
+  ALLOW_STUB_KIT: "1",
   PURCHASES: memory.kv,
   store: memory,
 };

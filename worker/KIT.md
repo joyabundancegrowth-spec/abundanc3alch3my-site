@@ -56,3 +56,9 @@ Partial refunds and Sprint/Solo refunds do not revoke the kit. Duplicate events 
 Run `npm test` and `npm run launch-check` from `worker/`. Coverage includes distinct-token scopes, paid-only gates for both download formats, masked email, concurrent legacy token issuance, the actual ledger's token persistence through a mocked Durable Object host, KV lookup verification, escaped HTML, source-check instructions, CORS, no-store and static leaks. Existing payment/seat/webhook tests remain intact. Browser QA uses synthetic local orders and no Stripe calls.
 
 Stay on `cursor/first-offer-kit-funnel-c2ac`; pull with rebase before every normal push. Do not deploy, change Stripe or live-charge settings, merge, commit `REVIEW-claude.md`, or edit the other agent's sales-page files.
+
+## Runtime stub protection
+
+The box deployment script, maintained outside this repository, injects the real private module. No deploy script is added here. A direct Wrangler deploy from this repository uploads the stub; paid kit JSON and both downloads then return 503 instead of exposing placeholder text. Do not use direct deployment for a release.
+
+`ALLOW_STUB_KIT=1` is only for tests and `npm run local`, which set it explicitly. Keep that override unset in production. The real injected module exports a false stub flag and does not need the override. This runtime check supplements launch-check; it does not replace the private-content injection step.

@@ -13,6 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 function testEnv(overrides = {}) {
   const store = createMemoryStore();
   return {
+    ALLOW_STUB_KIT: "1",
     STRIPE_SECRET_KEY: "sk_test_123",
     STRIPE_PUBLISHABLE_KEY: "pk_test_123",
     STRIPE_WEBHOOK_SECRET: "whsec_test",
