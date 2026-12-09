@@ -389,6 +389,8 @@ async function startOfferCharge(ledger, stripe, items, order, sku) {
     if (reconciled) return reconciled;
 
     const latest = await ledger.getOrder(order.token);
+    if (latest.decisions?.[sku] === "no" && sku === "sprint") await ledger.releaseSeat(order.token);
+    assertNotDeclined(latest, sku);
     const attempt = latest[sku]?.attempt || 1;
     const paymentIntent = await stripe.createPaymentIntent({
       amount: items[sku].amount,

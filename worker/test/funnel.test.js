@@ -261,6 +261,27 @@ test("offer pages provide a restart link after a declined offer", async () => {
   }
 });
 
+for (const [sku, endpoint] of [["sprint", "upsell"], ["solo", "downsell"]]) {
+  test(`${sku}: a no recorded during the final order read prevents intent creation`, async () => {
+    const env = testEnv();
+    const stripe = mockStripe();
+    const paid = await payForKit(env, stripe);
+    const nativeGet = env.store.getOrder;
+    let reads = 0;
+    env.store.getOrder = async (token) => {
+      reads += 1;
+      if (reads === 3) await env.store.applyDecision(token, sku, "no");
+      return nativeGet(token);
+    };
+    const callsBefore = stripe.state.calls.length;
+    const result = await call(env, stripe, "POST", `/api/first-offer-kit/${endpoint}`, { orderToken: paid.orderToken, decision: "yes" });
+    assert.equal(result.status, 409);
+    assert.equal(result.data.next, "checkout");
+    assert.equal(stripe.state.calls.length, callsBefore);
+    assert.equal((await env.store.snapshot(6)).seatsTaken, 0);
+  });
+}
+
 test("authentication-required upsell returns a client secret and confirms once", async () => {
   const env = testEnv();
   const stripe = mockStripe({ authFor: "sprint" });
