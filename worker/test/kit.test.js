@@ -268,6 +268,8 @@ test("stub templates and the sales FAQ use the contact-list wording", async () =
   assert.match(kit.templates, /Plan to find the rest: \[ \]/);
   const sales = await readFile(new URL("../../first-offer-kit/index.html", import.meta.url), "utf8");
   assert.doesNotMatch(sales, /ten-person list/);
+  assert.doesNotMatch(sales, /Keep the order link private/);
+  assert.match(sales, /Keep the kit link private\. It is how you return/);
 });
 
 test("production kit endpoints never serve stub text without the explicit local override", async () => {
