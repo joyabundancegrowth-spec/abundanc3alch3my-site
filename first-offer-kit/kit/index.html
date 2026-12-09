@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your First Offer Kit | Brandon Huston</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="fok-api-base" content="">
+  <link rel="icon" href="/logo-mark.png">
+  <link rel="stylesheet" href="access.css">
+  <script src="access.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="/">Brandon Huston</a>
+    <p>Abundanc3 Alch3my</p>
+  </header>
+  <main>
+    <h1>Your First Offer Kit</h1>
+    <p id="access-status" role="status">Checking your access link...</p>
+    <noscript>Turn on JavaScript to check your order and open the kit. For help, email hello@brandonhuston.com.</noscript>
+    <button type="button" id="retry" hidden>Check access again</button>
+    <div id="kit" hidden>
+      <p>Bookmark this link; it is your access. Keep it private. Anyone with this link can open your kit.</p>
+      <nav aria-label="Kit tools">
+        <button type="button" id="download">Download the full kit (.md)</button>
+        <button type="button" id="print">Print / save as PDF</button>
+        <a id="order-link">Your order and submissions</a>
+      </nav>
+      <p id="tool-status" role="status"></p>
+      <nav id="steps-nav" aria-label="Steps"></nav>
+      <div id="kit-content"></div>
+      <section id="add-ons" hidden>
+        <h2>Your paid add-ons</h2>
+        <div id="bump-content"></div>
+        <form id="voice-form" hidden>
+          <label for="offer-text">Your finished one-page offer for review</label>
+          <textarea id="offer-text" rows="12" minlength="20" maxlength="20000" required></textarea>
+          <button type="submit" id="submit-offer">Save offer for review</button>
+          <p id="submission-status" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+  <footer><a href="mailto:hello@brandonhuston.com">hello@brandonhuston.com</a></footer>
+</body>
+</html>

@@ -18,6 +18,7 @@ import {
   otherSku,
 } from "./merge.js";
 import { newToken, publicOrder, stageOf } from "./orders.js";
+import { kitBundle, kitForOrder } from "./kit-content.js";
 import { createBindingStore, createMemoryStore } from "./store.js";
 import { createStripe, validatePrice, verifyStripeSignature } from "./stripe.js";
 
@@ -38,6 +39,10 @@ export async function handleRequest(request, env, deps = {}) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   try {
     const body = await route(request, url, env, deps);
+    if (body instanceof Response) {
+      for (const [key, value] of Object.entries(cors)) body.headers.set(key, value);
+      return body;
+    }
     return json(body, 200, cors);
   } catch (error) {
     const status = error instanceof HttpError || error instanceof ChargeError ? error.status : 500;
@@ -59,6 +64,27 @@ async function route(request, url, env, deps) {
   const path = url.pathname.replace(/\/$/, "") || "/";
   if (request.method === "GET" && path === "/api/first-offer-kit/config") return getConfig(env, deps);
   const store = storeFor(env, deps);
+  if (request.method === "GET" && (path === "/api/first-offer-kit/kit" || path === "/api/first-offer-kit/kit/download")) {
+    const token = url.searchParams.get("token") || "";
+    if (token.length !== 32 || !/^[a-f0-9]{32}$/.test(token)) throw new HttpError(404, "That kit link is not valid.");
+    const ledger = store || requireStore(env, deps);
+    const order = await requireOrder(ledger, token);
+    if (order.checkout?.status !== "succeeded" || order.lines?.kit?.status !== "succeeded") {
+      throw new HttpError(403, "The kit payment is not complete yet. Check your order link again after payment.");
+    }
+    if (path.endsWith("/download")) {
+      return new Response(kitBundle, {
+        headers: {
+          "content-type": "text/markdown; charset=utf-8",
+          "content-disposition": 'attachment; filename="first-offer-kit.md"',
+          "cache-control": "no-store",
+          "x-content-type-options": "nosniff",
+          "x-robots-tag": "noindex, nofollow",
+        },
+      });
+    }
+    return kitForOrder(order);
+  }
   if (request.method === "GET" && path === "/api/first-offer-kit/order") {
     return getOrder(store, url.searchParams.get("token"));
   }

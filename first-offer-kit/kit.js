@@ -333,6 +333,8 @@
         var block = document.getElementById("next-" + item.sku);
         if (block) block.hidden = false;
       });
+      var kitLink = document.getElementById("kit-access-link");
+      if (kitLink) kitLink.href = "/first-offer-kit/kit/?token=" + encodeURIComponent(orderToken);
       var form = document.getElementById("review-form");
       var kind = document.getElementById("review-kind");
       var hasVoice = order.owned.some(function (item) { return item.sku === "voice"; });

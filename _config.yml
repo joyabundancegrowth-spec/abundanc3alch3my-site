@@ -1,0 +1,4 @@
+# GitHub Pages uses its legacy build from the repository root.
+# Keep paid Worker content out of the generated static site.
+exclude:
+  - worker
