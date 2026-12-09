@@ -17,3 +17,8 @@ tests
 **/.DS_Store
 
 /worker/private/**
+first-offer-kit/_drafts
+first-offer-kit/_drafts/**
+HANDOFF.d
+HANDOFF.d/**
+**/*.md

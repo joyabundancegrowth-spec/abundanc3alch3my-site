@@ -328,13 +328,14 @@ test("the whole static asset root excludes paid prompt sources and internal file
     }
     return excluded;
   }
-  for (const path of [".claude/settings.local.json", "REVIEW-claude.md", "TESTIMONIALS.md", "worker/src/kit-content.js"]) assert.ok(ignored(path), path);
+  for (const path of [".claude/settings.local.json", "REVIEW-claude.md", "TESTIMONIALS.md", "worker/src/kit-content.js", "first-offer-kit/_drafts", "first-offer-kit/_drafts/with-testimonial-slots.html", "HANDOFF.d", "HANDOFF.d/session.md", "first-offer-kit/nested/note.md"]) assert.ok(ignored(path), path);
   assert.ok(!ignored("first-offer-kit/kit/access.js"));
   let checked = 0;
   async function check(dir, prefix = "") {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
       const relative = prefix + entry.name;
       if (ignored(relative)) continue;
+      assert.ok(!relative.split("/").some((part) => part === "_drafts" || part === "HANDOFF.d"), relative);
       const path = new URL(entry.name + (entry.isDirectory() ? "/" : ""), dir);
       if (entry.isDirectory()) await check(path, relative + "/");
       else {
