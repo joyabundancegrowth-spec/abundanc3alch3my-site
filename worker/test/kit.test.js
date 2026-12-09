@@ -3,7 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { matchesGlob } from "node:path";
 import test from "node:test";
 import { handleRequest } from "../src/handler.js";
-import { kitBundle, prompts, templates } from "../src/kit-content.js";
+import { KIT_CONTENT_IS_STUB, kitBundle, prompts } from "../src/kit-content.js";
 import { kitHtmlDocument, renderKitMarkdown } from "../src/kit-format.js";
 import { newToken } from "../src/orders.js";
 import { createBindingStore, createMemoryStore } from "../src/store.js";
@@ -89,15 +89,10 @@ test("paid kit returns all seven complete prompts and templates without payment 
   assert.equal(kit.prompts.length, 7);
   assert.deepEqual(kit.prompts.map((step) => step.number), [1, 2, 3, 4, 5, 6, 7]);
   for (const step of kit.prompts) {
-    assert.match(step.prompt, /Ask ONE question per turn/);
-    assert.ok(step.prompt.includes(`SAVE THIS: Step ${step.number} output`));
-    assert.equal(step.video, "Video coming. The written steps are complete.");
+    assert.equal(typeof step.video, "string");
     assert.ok(kitBundle.includes(step.prompt));
   }
   assert.ok(kitBundle.includes(kit.templates));
-  assert.match(kit.templates, /Ten-person list/);
-  assert.match(kit.templates, /Two editable messages/);
-  assert.match(kit.templates, /Seven-day plan and reply log/);
   assert.deepEqual(kit.bumps, []);
   assert.equal(kit.email, "j***@example.com");
   assert.ok(!JSON.stringify(kit).includes("jane@example.com"));
@@ -112,7 +107,7 @@ test("bump instructions appear only for that order's succeeded bump lines", asyn
     const response = await get(env);
     const kit = await response.json();
     assert.deepEqual(kit.bumps.map((bump) => bump.kind), owned);
-    if (owned.includes("blueprint")) assert.match(kit.bumps.find((bump) => bump.kind === "blueprint").instructions, /Brandon sets this up for you by email/);
+    if (owned.includes("blueprint")) assert.equal(typeof kit.bumps.find((bump) => bump.kind === "blueprint").instructions, "string");
     if (owned.includes("voice")) assert.doesNotMatch(kit.bumps.find((bump) => bump.kind === "voice").instructions, /WHATSAPP|TODO|Brandon to add/);
   }
   const token = newToken();
@@ -246,26 +241,9 @@ test("Durable Object kit tokens persist and binding-store KV lookup resolves onl
   assert.equal(repeated.kitToken, saved[0].kitToken);
 });
 
-test("revised pack carries the source check, rapid list and continuation safeguards", () => {
-  for (const step of prompts) {
-    assert.match(step.prompt, /After about 12 questions/);
-    assert.match(step.prompt, /Use only what I say or paste in this chat/);
-    assert.match(step.prompt, /same chat/);
-  }
-  assert.match(prompts[2].prompt, /two more areas of life/);
-  assert.match(prompts[2].prompt, /five facts only for the starred/);
-  assert.match(prompts[3].prompt, /starred items first/);
-  for (const step of [prompts[3], prompts[5]]) assert.match(step.prompt, /Do not give legal advice/);
-  for (const step of [prompts[5], prompts[6]]) {
-    assert.match(step.prompt, /list every factual claim/);
-    assert.match(step.prompt, /show me what you removed/);
-    assert.match(step.prompt, /Ask me for today's date unless I already gave it in this chat; do not assume it/);
-  }
-  assert.match(prompts[6].prompt, /Message 2 must keep \[their actual words\] as a bracket; never fill it before they reply/);
-  assert.match(prompts[4].prompt, /found by AI, not opened by me/);
-  const html = renderKitMarkdown(templates);
-  assert.equal((html.match(/<table>/g) || []).length, 2);
-  assert.doesNotMatch(html, /<th[^>]*>No reply yet<\/th>/);
+test("public content is flagged as a contract-only stub", () => {
+  assert.equal(KIT_CONTENT_IS_STUB, true);
+  assert.ok(prompts.every((step) => step.prompt.startsWith("STUB PROMPT")));
 });
 
 test("original thanks-page voice review submission still requires the purchased review", async () => {
@@ -325,7 +303,7 @@ test("the whole static asset root excludes paid prompt sources and internal file
       if (entry.isDirectory()) await check(path, relative + "/");
       else {
         const bytes = await readFile(path);
-        assert.ok(!bytes.includes(Buffer.from("SAVE THIS: Step 1 output")), relative);
+        assert.ok(!bytes.includes(Buffer.from(["SAVE THIS", ": Step 1 output"].join(""))), relative);
         checked += 1;
       }
     }

@@ -2,11 +2,13 @@
 
 ## Content and assets
 
-The pack lives in flat Worker module `src/kit-content.js`. `src/kit-format.js` converts its limited Markdown format into escaped HTML. Both are top-level modules for the existing uploader. There are no new dependencies or secrets. `kitBundle` is the exact Markdown download; the HTML download uses the same bundle, with real tables and inline styles. Its header directs readers back to their kit link for the latest version.
+The real pack lives only in ignored `worker/private/kit-content.js`. The canonical deployment copy on the box is `/workspace/fok-kit-private/`. Never commit either copy. The deploy script swaps the real module into the uploaded `kit-content.js`; the public `worker/src/kit-content.js` is a contract-only stub flagged `KIT_CONTENT_IS_STUB = true`. The real module exports false and preserves the same exports. Historical commits are unchanged; moving HEAD content does not erase earlier public exposure.
 
-`.assetsignore` excludes `worker/**`, `.claude/**`, root Markdown, review files and browser artifacts from Worker asset uploads. The root `_config.yml` excludes `worker` from GitHub Pages' legacy build. Keep both exclusions. Tests walk the whole asset root using the ignore patterns and reject the Step 1 saved-output marker in included files. Deploy from a clean checkout.
+The private file keeps the flat module's relative formatter import. An ignored `worker/private/kit-format.js` forwarding module supports local private tests; the deployment already has the actual flat formatter. No private files belong in an asset root. `.gitignore`, `.assetsignore` and the local server exclude private storage. GitHub Pages excludes the whole Worker directory.
 
-**Open security follow-up:** the repository is public, so source exclusions do not make the prompt pack private on GitHub. Moving the content out of public git, or moving the Worker/content to private hosting, remains a separate launch decision (Claude P0-1). No repository visibility or hosting change was made here.
+Run `npm test` from `worker/`. Without private storage, access tests run against the stub and private quality tests explicitly skip. With private storage installed, those quality tests run too. `npm run local` uses the stub and does not expose private source.
+
+Run `npm run launch-check` from `worker/` with the private file installed, or set `KIT_CONTENT_FILE` to the real module's absolute path. Missing files, stub content, internal notes and placeholders fail the check. It also runs `scripts/check-no-paid-content.mjs`, which rejects tracked interview markers. The stub is never launchable. Do not deploy as part of this task.
 
 ## Separate kit access
 
@@ -28,7 +30,7 @@ The kit token is strictly read-only: it cannot authenticate order, confirm, upse
 
 ## Buyer tools and manual delivery
 
-The reader renders two template tables and provides rich HTML clipboard buttons. Each includes a plain-text format in the same clipboard item. If rich copying is unavailable, the reader directs buyers to the HTML download. The reply log includes silence in the Reply column. Finish checklist ticks are booleans in this browser's localStorage only; raw answers and offers are not stored there. Buyers save their SAVE blocks in their own document. Tick state does not sync between devices.
+The reader renders two template tables and provides rich HTML clipboard buttons. Each includes a plain-text format in the same clipboard item. If rich copying is unavailable, the reader directs buyers to the HTML download. The reply log includes silence in the Reply column. Finish checklist ticks are booleans in this browser's localStorage only; raw answers and offers are not stored there. Buyers save their step outputs in their own document. Tick state does not sync between devices.
 
 All video positions say "Video coming. The written steps are complete." The paid text points to the sales page for refund terms without claiming they have been finalized. `npm run launch-check` separately rejects draft/proposed/preview/internal TODO strings and WhatsApp placeholders in the entire served pack and paid bump instructions; it is not part of `npm test` and is not proof of overall launch readiness.
 

@@ -15,3 +15,5 @@ node_modules
 tests
 **/*.mp4
 **/.DS_Store
+
+/worker/private/**

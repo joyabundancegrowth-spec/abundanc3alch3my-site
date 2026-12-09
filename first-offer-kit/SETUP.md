@@ -136,3 +136,11 @@ To run the API on the apex later, proxy the hostname through Cloudflare and add 
 - A weekly cap on voice notes. The page does not show a fake remaining count.
 - Remove `noindex` when the page should be found.
 - Turn `ALLOW_LIVE_CHARGES` on only when test payments look right, and swap in live Price ids and live keys.
+
+## Private product module
+
+The real content is in ignored `worker/private/kit-content.js`, with its canonical deployment copy on the box at `/workspace/fok-kit-private/`. Never commit it. The deploy script injects it as the flat `kit-content.js` Worker module. The tracked `worker/src/kit-content.js` is a stub only and cannot pass launch-check. Preserve the same exports and the false stub flag in the real module.
+
+From `worker/`, `npm test` works without the private file: private-content checks skip while endpoint/access tests use the stub. Installing the real private module enables those quality checks. The ignored formatter forwarding module beside the private file supports its relative import locally. `npm run local` still uses the stub and denies requests for the Worker/private tree.
+
+Run `npm run launch-check` with the real private file installed. `KIT_CONTENT_FILE` may select another absolute file path; the default is `worker/private/kit-content.js` relative to the repository. The check fails on missing/stub content, internal placeholders and tracked interview markers. It never grants launch approval or deploys anything. The public history is intentionally not rewritten; earlier exposure cannot be undone by replacing HEAD.

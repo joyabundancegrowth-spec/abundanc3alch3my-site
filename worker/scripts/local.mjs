@@ -34,6 +34,13 @@ await loadDevVars(env);
 const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, `http://127.0.0.1:${port}`);
+    // The local server must never turn the ignored private source into an asset.
+    const segments = decodeURIComponent(url.pathname).split(/[\\/]/);
+    if (segments.includes("worker") || segments.includes(".git") || segments.includes(".claude")) {
+      response.writeHead(404);
+      response.end("Not found");
+      return;
+    }
     if (url.pathname.startsWith("/api/")) {
       const chunks = [];
       for await (const chunk of request) chunks.push(chunk);
