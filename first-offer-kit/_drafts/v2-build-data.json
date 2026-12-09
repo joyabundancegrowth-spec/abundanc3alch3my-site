@@ -1,0 +1,25 @@
+{
+  "prompt_titles": [
+    "Your profile",
+    "How you’re wired",
+    "What you’ve already solved",
+    "Ten ideas, keep three",
+    "Is anyone asking for this?",
+    "Your one-page offer",
+    "Your first ask"
+  ],
+  "generated_images": [
+    "prompt-01-profile",
+    "prompt-02-wiring",
+    "prompt-03-solved",
+    "prompt-04-ideas",
+    "prompt-05-evidence",
+    "prompt-06-offer",
+    "prompt-07-first-ask"
+  ],
+  "faq_count": 18,
+  "testimonials": [
+    "Mat Chandler, Holy Wow Cacao & Co.",
+    "Lindsay James"
+  ]
+}
