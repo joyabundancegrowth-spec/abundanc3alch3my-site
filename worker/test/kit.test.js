@@ -7,6 +7,7 @@ import { KIT_CONTENT_IS_STUB, kitBundle, prompts } from "../src/kit-content.js";
 import { kitHtmlDocument, renderKitMarkdown } from "../src/kit-format.js";
 import { newToken } from "../src/orders.js";
 import { createBindingStore, createMemoryStore } from "../src/store.js";
+import { paidFingerprints } from "../scripts/check-no-paid-content.mjs";
 
 async function fixture(status = "succeeded", bumps = {}) {
   const store = createMemoryStore();
@@ -321,6 +322,7 @@ test("kit failures keep tokens out of application error logs", async () => {
 });
 
 test("the whole static asset root excludes paid prompt sources and internal files", async () => {
+  const fingerprints = await paidFingerprints();
   const root = new URL("../../", import.meta.url);
   const ignores = await readFile(new URL(".assetsignore", root), "utf8");
   const rules = ignores.split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith("#"));
@@ -351,6 +353,7 @@ test("the whole static asset root excludes paid prompt sources and internal file
       else {
         const bytes = await readFile(path);
         assert.ok(!bytes.includes(Buffer.from(["SAVE THIS", ": Step 1 output"].join(""))), relative);
+        for (const line of fingerprints) assert.ok(!bytes.includes(Buffer.from(line)), relative);
         checked += 1;
       }
     }

@@ -68,3 +68,7 @@ The box deployment script, maintained outside this repository, injects the real 
 When a buyer declines an offer awaiting bank authentication or a payment method, the API cancels the existing PaymentIntent first and verifies cancellation before recording no. It records the terminal cancelled state, frees a Sprint reservation, and allows the other offer. Processing or unknown outcomes return a retry message and retain the reservation. A failed or uncertain cancellation never silently records no.
 
 Confirmation checks the existing payment before applying the recorded-no guard. If the bank already completed it, the order is settled as paid and the buyer continues to the kit. The No button stays on the page on a checking error; it does not navigate into the other offer with an unresolved payment. All cancellation tests use a fake Stripe provider; no live or test-account API calls were made in this task.
+
+## Runtime content fingerprints
+
+When the private module exists, the tracked-content check derives 25 distinct long text lines from it at run time and checks them literally with git grep. The asset-root test uses those same fingerprints. The original interview-marker checks remain active even in clean clones without private content. No private lines are copied into tracked tests, source or documentation, and failure output lists filenames rather than paid text.

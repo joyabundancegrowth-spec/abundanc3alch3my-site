@@ -4,7 +4,7 @@ import { checkNoPaidContent } from "./check-no-paid-content.mjs";
 
 // Check all served strings, including both paid add-ons. Source-only TODOs stay in code.
 try {
-  checkNoPaidContent();
+  await checkNoPaidContent();
   const file = process.env.KIT_CONTENT_FILE ? pathToFileURL(resolve(process.env.KIT_CONTENT_FILE)) : new URL("../private/kit-content.js", import.meta.url);
   const content = await import(file.href);
   if (content.KIT_CONTENT_IS_STUB !== false) throw new Error("Real private content is required; a stub cannot launch.");

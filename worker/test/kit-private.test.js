@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access } from "node:fs/promises";
 import test from "node:test";
+import { paidFingerprints, checkNoPaidContent } from "../scripts/check-no-paid-content.mjs";
 
 const file = new URL("../private/kit-content.js", import.meta.url);
 let exists = true;
@@ -10,6 +11,14 @@ try { await access(file); } catch (error) {
 }
 const content = exists ? await import(file.href) : null;
 const options = { skip: exists ? false : "Private content is not installed in this clone" };
+
+test("private content supplies 25 distinct runtime fingerprints without tracked leaks", options, async () => {
+  const lines = await paidFingerprints();
+  assert.equal(lines.length, 25);
+  assert.equal(new Set(lines).size, 25);
+  assert.ok(lines.every((line) => line.length > 60));
+  await checkNoPaidContent();
+});
 
 test("private pack exports seven complete chained steps", options, () => {
   assert.equal(content.KIT_CONTENT_IS_STUB, false);
