@@ -259,7 +259,7 @@ test("revised pack carries the source check, rapid list and continuation safegua
   for (const step of [prompts[5], prompts[6]]) {
     assert.match(step.prompt, /list every factual claim/);
     assert.match(step.prompt, /show me what you removed/);
-    assert.match(step.prompt, /Ask me for today's date; do not assume it/);
+    assert.match(step.prompt, /Ask me for today's date unless I already gave it in this chat; do not assume it/);
   }
   assert.match(prompts[6].prompt, /Message 2 must keep \[their actual words\] as a bracket; never fill it before they reply/);
   assert.match(prompts[4].prompt, /found by AI, not opened by me/);
