@@ -22,7 +22,7 @@ In the Stripe account that should take these payments, switch to **test mode** a
 | `STRIPE_PRICE_BLUEPRINT` | Founder Advantage Blueprint (checkout price) | 1900 cents |
 | `STRIPE_PRICE_VOICE` | Voice-note review | 2700 cents |
 | `STRIPE_PRICE_SPRINT` | First Offer Sprint | 19700 cents |
-| `STRIPE_PRICE_SOLO` | First Offer Sprint Solo | 4700 cents |
+| `STRIPE_PRICE_SOLO` | First Offer Sprint Solo | whatever that Price is (it may be 6700 cents, not 4700) |
 
 Prices must be active, one-time, and USD. A Price above 50000 cents is rejected. That cap lives in `worker/src/catalog.js` (`MAX_CHARGE_CENTS`).
 
@@ -62,13 +62,14 @@ npx wrangler kv namespace create PURCHASES
 
 Paste the printed id over the placeholder in `worker/wrangler.jsonc` (`kv_namespaces[0].id`) before any deploy. The placeholder id is not a real namespace.
 
-Keys:
+The purchase record itself lives in two Durable Objects, not in a read-modify-write of KV:
 
-- `order:{token}` — the buyer, the items, consent wording, Stripe customer id, payment method id, charge status, and any offer text they submitted
-- `buyer:{email}` — list of order tokens for that email
-- `meta:sprint-seats` — tokens that successfully paid for the Sprint, used for the 6-seat cap
+- `ORDER_LEDGER` — one object per order. Every write is serialized and merged so a slow confirm cannot wipe a Sprint that was saved while it was waiting. Payment status only moves forward.
+- `SPRINT_ROSTER` — one object for the cohort. A seat is reserved before the Sprint charge and released only when that charge fails for certain. Six committed or reserved seats means the next buyer is refused, including someone whose bank check finishes after the cohort filled.
 
-The seat check is read-then-write. Two people checking out in the same moment could both pass it. Fine at this volume. Reconcile in Stripe if it ever matters.
+`npx wrangler deploy` will apply the `v1` migration for those classes. Do not add a route on brandonhuston.com.
+
+KV `PURCHASES` still receives a copy of each order after it is saved (`order:{token}`) so the record can be browsed. It is not the source of truth.
 
 ## Webhook
 
@@ -95,7 +96,7 @@ Put the CLI’s webhook secret in `.dev.vars` as `STRIPE_WEBHOOK_SECRET`.
 
 Checkout creates one PaymentIntent for the kit plus any checked bumps, with `setup_future_usage=off_session`. The buyer has to tick consent that the card is charged again only if they click yes.
 
-The Sprint and Sprint Solo buttons create a separate PaymentIntent with `off_session=true` and `confirm=true`, using the saved card. “No thanks” records a decline and does not create a charge. A second yes on something already paid does not create another charge. If the bank requires authentication, the API returns `requires_action` and the page calls `confirmCardPayment`. There is no trial and no later automatic charge.
+The Sprint and Sprint Solo buttons create a separate PaymentIntent with `off_session=true` and `confirm=true`, using the saved card. The amount is the Stripe Price, not a number in the page. “No thanks” records a decline and does not create a charge. A buyer can end with the Sprint or Solo, not both. A second yes reuses the same attempt while the first charge is still processing, waiting on the bank, or the response was lost. A definite card decline is the only time a new attempt starts. If the bank requires authentication, the API returns `requires_action` and the page calls `confirmCardPayment`. There is no trial and no later automatic charge.
 
 Test card `4242 4242 4242 4242`, any future expiry, any CVC, any postal code. Use `4000 0025 0000 3155` to see the bank-authentication fallback.
 

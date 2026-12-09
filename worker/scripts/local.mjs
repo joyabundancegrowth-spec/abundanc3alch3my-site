@@ -3,6 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleRequest } from "../src/handler.js";
+import { createMemoryStore } from "../src/store.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const port = Number(process.env.PORT || 8787);
@@ -22,12 +23,10 @@ const types = {
   ".mp4": "video/mp4",
 };
 
-const store = new Map();
+const memory = createMemoryStore();
 const env = {
-  PURCHASES: {
-    async get(key) { return store.has(key) ? store.get(key) : null; },
-    async put(key, value) { store.set(key, value); },
-  },
+  PURCHASES: memory.kv,
+  store: memory,
 };
 
 await loadDevVars(env);

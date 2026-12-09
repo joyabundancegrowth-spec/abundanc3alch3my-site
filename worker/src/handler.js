@@ -10,18 +10,20 @@ import {
   priceId,
 } from "./catalog.js";
 import {
-  addSeat,
-  loadOrder,
-  newToken,
-  publicOrder,
-  readSeats,
-  rememberPaymentMethod,
-  saveOrder,
-} from "./orders.js";
+  ChargeError,
+  choiceBlocks,
+  intentRecord,
+  isOpenStatus,
+  isTerminalFailure,
+  otherSku,
+} from "./merge.js";
+import { newToken, publicOrder, stageOf } from "./orders.js";
+import { createBindingStore, createMemoryStore } from "./store.js";
 import { createStripe, validatePrice, verifyStripeSignature } from "./stripe.js";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const JSON_LIMIT = 200000;
+const UNKNOWN_COPY = "We could not confirm whether the card was charged. Press Yes again to check the same payment. A second charge is not started while this one is still open.";
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -33,40 +35,56 @@ export class HttpError extends Error {
 export async function handleRequest(request, env, deps = {}) {
   const url = new URL(request.url);
   const cors = corsHeaders(request, env);
-  if (request.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: cors });
-  }
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   try {
     const body = await route(request, url, env, deps);
     return json(body, 200, cors);
   } catch (error) {
-    if (error instanceof HttpError) return json({ error: error.message }, error.status, cors);
-    console.error(JSON.stringify({
-      message: "request failed",
-      path: url.pathname,
-      error: error instanceof Error ? error.message : String(error),
-    }));
-    return json({ error: "Something went wrong. Nothing else was charged." }, 500, cors);
+    const status = error instanceof HttpError || error instanceof ChargeError ? error.status : 500;
+    const message = error instanceof HttpError || error instanceof ChargeError
+      ? error.message
+      : "Something went wrong. We could not confirm whether a charge went through. Check this page again before paying.";
+    if (status === 500) {
+      console.error(JSON.stringify({
+        message: "request failed",
+        path: url.pathname,
+        error: error instanceof Error ? error.message : String(error),
+      }));
+    }
+    return json({ error: message }, status, cors);
   }
 }
 
 async function route(request, url, env, deps) {
   const path = url.pathname.replace(/\/$/, "") || "/";
   if (request.method === "GET" && path === "/api/first-offer-kit/config") return getConfig(env, deps);
-  if (!env.PURCHASES) throw new HttpError(503, "PURCHASES KV binding is missing.");
+  const store = storeFor(env, deps);
   if (request.method === "GET" && path === "/api/first-offer-kit/order") {
-    return getOrder(env, url.searchParams.get("token"));
+    return getOrder(store, url.searchParams.get("token"));
   }
-  if (request.method === "POST" && path === "/api/first-offer-kit/webhook") return postWebhook(request, env, deps);
+  if (request.method === "POST" && path === "/api/first-offer-kit/webhook") return postWebhook(request, env, deps, store);
   if (request.method !== "POST") throw new HttpError(405, "Method not allowed");
-  if (path === "/api/first-offer-kit/checkout") return postCheckout(request, env, deps);
-  if (path === "/api/first-offer-kit/confirm") return postConfirm(request, env, deps);
-  if (path === "/api/first-offer-kit/upsell") return postDecision(request, env, deps, "sprint");
-  if (path === "/api/first-offer-kit/upsell/confirm") return postDecisionConfirm(request, env, deps, "sprint");
-  if (path === "/api/first-offer-kit/downsell") return postDecision(request, env, deps, "solo");
-  if (path === "/api/first-offer-kit/downsell/confirm") return postDecisionConfirm(request, env, deps, "solo");
-  if (path === "/api/first-offer-kit/submission") return postSubmission(request, env);
+  if (path === "/api/first-offer-kit/checkout") return postCheckout(request, env, deps, store);
+  if (path === "/api/first-offer-kit/confirm") return postConfirm(request, env, deps, store);
+  if (path === "/api/first-offer-kit/upsell") return postDecision(request, env, deps, store, "sprint");
+  if (path === "/api/first-offer-kit/upsell/confirm") return postDecisionConfirm(request, env, deps, store, "sprint");
+  if (path === "/api/first-offer-kit/downsell") return postDecision(request, env, deps, store, "solo");
+  if (path === "/api/first-offer-kit/downsell/confirm") return postDecisionConfirm(request, env, deps, store, "solo");
+  if (path === "/api/first-offer-kit/submission") return postSubmission(request, store);
   throw new HttpError(404, "Not found");
+}
+
+function storeFor(env, deps) {
+  if (deps.store) return deps.store;
+  if (env.store) return env.store;
+  if (env.ORDER_LEDGER && env.SPRINT_ROSTER) return createBindingStore(env);
+  return null;
+}
+
+function requireStore(env, deps) {
+  const store = storeFor(env, deps);
+  if (!store) throw new HttpError(503, "ORDER_LEDGER and SPRINT_ROSTER bindings are missing.");
+  return store;
 }
 
 function stripeFor(env, deps) {
@@ -81,17 +99,18 @@ function assertChargesAllowed(env) {
     throw new HttpError(503, "This funnel is locked to Stripe test mode until ALLOW_LIVE_CHARGES is set.");
   }
   const publishable = env.STRIPE_PUBLISHABLE_KEY || "";
-  if (mode === "test" && !publishable.startsWith("pk_test_")) {
+  if (mode === "test" && publishable && !publishable.startsWith("pk_test_")) {
     throw new HttpError(503, "STRIPE_PUBLISHABLE_KEY must be a test key.");
+  }
+  if (mode === "live" && publishable && !publishable.startsWith("pk_live_")) {
+    throw new HttpError(503, "STRIPE_PUBLISHABLE_KEY must be a live key when the secret key is live.");
   }
 }
 
 async function loadStripeItems(env, deps) {
   assertChargesAllowed(env);
   const missing = SKUS.filter((sku) => !priceId(env, sku));
-  if (missing.length) {
-    throw new HttpError(503, `Missing Stripe Price ids: ${missing.map(priceEnv).join(", ")}.`);
-  }
+  if (missing.length) throw new HttpError(503, `Missing Stripe Price ids: ${missing.map(priceEnv).join(", ")}.`);
   const stripe = stripeFor(env, deps);
   const items = {};
   for (const sku of SKUS) {
@@ -99,7 +118,8 @@ async function loadStripeItems(env, deps) {
     let price;
     try {
       price = await stripe.getPrice(id);
-    } catch {
+    } catch (error) {
+      if (error.unknownOutcome) throw new HttpError(503, `Could not confirm ${priceEnv(sku)} with Stripe. Try again.`);
       throw new HttpError(503, `Could not load ${priceEnv(sku)} from Stripe.`);
     }
     const problem = validatePrice(price);
@@ -124,55 +144,40 @@ async function loadStripeItems(env, deps) {
 }
 
 async function getConfig(env, deps) {
-  const seats = env.PURCHASES ? await readSeats(env.PURCHASES) : [];
   const seatCap = offer("sprint").seatCap;
+  const store = storeFor(env, deps);
+  const seats = store ? await store.snapshot(seatCap) : { seatCap, seatsTaken: 0, seatsRemaining: seatCap };
   const base = {
     consentText: CONSENT_TEXT,
     chargesEnabled: false,
     publishableKey: "",
     mode: keyMode(env.STRIPE_SECRET_KEY || ""),
     items: Object.fromEntries(SKUS.map((sku) => [sku, displayItem(sku)])),
-    sprint: {
-      seatCap,
-      seatsTaken: seats.length,
-      seatsRemaining: Math.max(0, seatCap - seats.length),
-    },
+    sprint: seats,
     problem: "",
   };
   try {
     const { items } = await loadStripeItems(env, deps);
-    return {
-      ...base,
-      chargesEnabled: true,
-      publishableKey: env.STRIPE_PUBLISHABLE_KEY,
-      items,
-    };
+    return { ...base, chargesEnabled: true, publishableKey: env.STRIPE_PUBLISHABLE_KEY, items };
   } catch (error) {
     base.problem = error instanceof HttpError ? error.message : "Stripe is not ready.";
     return base;
   }
 }
 
-async function postCheckout(request, env, deps) {
+async function postCheckout(request, env, deps, store) {
+  const ledger = store || requireStore(env, deps);
   const { items, stripe } = await loadStripeItems(env, deps);
   const { data } = await readJson(request);
   if (data.consent !== true) throw new HttpError(400, "Tick the card-saving consent box before paying.");
   const email = cleanEmail(data.email);
   const name = cleanName(data.name);
-  const bumps = {
-    blueprint: data.bumps?.blueprint === true,
-    voice: data.bumps?.voice === true,
-  };
+  const bumps = { blueprint: data.bumps?.blueprint === true, voice: data.bumps?.voice === true };
   const selected = ["kit", ...(bumps.blueprint ? ["blueprint"] : []), ...(bumps.voice ? ["voice"] : [])];
   const lines = {};
   let amount = 0;
   for (const sku of selected) {
-    lines[sku] = {
-      name: items[sku].name,
-      priceId: items[sku].priceId,
-      amount: items[sku].amount,
-      status: "pending",
-    };
+    lines[sku] = { name: items[sku].name, priceId: items[sku].priceId, amount: items[sku].amount, status: "pending" };
     amount += items[sku].amount;
   }
   if (amount > MAX_CHARGE_CENTS) throw new HttpError(400, "That total is above the safety cap.");
@@ -183,6 +188,16 @@ async function postCheckout(request, env, deps) {
     name: name || undefined,
     metadata: { order_token: token, funnel: "first-offer-kit" },
   });
+  const paymentIntent = await stripe.createPaymentIntent({
+    amount,
+    currency: "usd",
+    customer: customer.id,
+    receipt_email: email,
+    setup_future_usage: "off_session",
+    payment_method_types: ["card"],
+    description: selected.map((sku) => items[sku].name).join(" + "),
+    metadata: { order_token: token, skus: selected.join(","), funnel: "first-offer-kit" },
+  }, { idempotencyKey: `checkout:${token}` });
   const order = {
     token,
     email,
@@ -192,29 +207,15 @@ async function postCheckout(request, env, deps) {
     consentText: CONSENT_TEXT,
     consentAt: new Date().toISOString(),
     createdAt: new Date().toISOString(),
-    checkout: { paymentIntentId: "", amount, status: "pending", skus: selected },
+    checkout: { paymentIntentId: paymentIntent.id, amount, status: "pending", skus: selected },
     lines,
     sprint: null,
     solo: null,
     decisions: { sprint: null, solo: null },
     submissions: { voice: null, solo: null },
+    intents: { [paymentIntent.id]: intentRecord("checkout", 1, paymentIntent, customer.id) },
   };
-  const paymentIntent = await stripe.createPaymentIntent({
-    amount,
-    currency: "usd",
-    customer: customer.id,
-    receipt_email: email,
-    setup_future_usage: "off_session",
-    payment_method_types: ["card"],
-    description: selected.map((sku) => items[sku].name).join(" + "),
-    metadata: {
-      order_token: token,
-      skus: selected.join(","),
-      funnel: "first-offer-kit",
-    },
-  }, { idempotencyKey: `checkout:${token}` });
-  order.checkout.paymentIntentId = paymentIntent.id;
-  await saveOrder(env.PURCHASES, order);
+  await ledger.createOrder(order);
   logEvent("checkout.created", { amount, skus: selected.join(",") });
   return {
     orderToken: token,
@@ -225,171 +226,206 @@ async function postCheckout(request, env, deps) {
   };
 }
 
-async function postConfirm(request, env, deps) {
+async function postConfirm(request, env, deps, store) {
+  const ledger = store || requireStore(env, deps);
   const { stripe } = await loadStripeItems(env, deps);
   const { data } = await readJson(request);
-  const order = await requireOrder(env, data.orderToken);
+  const order = await requireOrder(ledger, data.orderToken);
   if (!order.checkout?.paymentIntentId) throw new HttpError(409, "Checkout has not started.");
   const paymentIntent = await stripe.getPaymentIntent(order.checkout.paymentIntentId);
-  assertIntentMatches(paymentIntent, order, order.checkout.amount);
-  await applyCheckout(env, order, paymentIntent);
-  return { status: order.checkout.status, stage: publicOrder(order, await readSeats(env.PURCHASES), offer("sprint").seatCap).stage };
+  const saved = await ledger.applyCheckout(order.token, paymentIntent);
+  const seats = await ledger.snapshot(offer("sprint").seatCap);
+  return { status: saved.checkout.status, stage: publicView(saved, seats).stage };
 }
 
-async function getOrder(env, token) {
-  const order = await requireOrder(env, token);
-  return publicOrder(order, await readSeats(env.PURCHASES), offer("sprint").seatCap);
+async function getOrder(store, token) {
+  const ledger = store || null;
+  if (!ledger) throw new HttpError(503, "ORDER_LEDGER and SPRINT_ROSTER bindings are missing.");
+  const order = await requireOrder(ledger, token);
+  return publicView(order, await ledger.snapshot(offer("sprint").seatCap));
 }
 
-async function postDecision(request, env, deps, sku) {
+async function postDecision(request, env, deps, store, sku) {
+  const ledger = store || requireStore(env, deps);
   const { items, stripe } = await loadStripeItems(env, deps);
   const { data } = await readJson(request);
-  const order = await requirePaidOrder(env, data.orderToken);
+  const order = await requirePaidOrder(ledger, data.orderToken);
   if (data.decision === "no") {
-    order.decisions[sku] = "no";
-    await saveOrder(env.PURCHASES, order);
+    if (order[sku]?.status === "succeeded") return { status: "succeeded", next: "thanks" };
+    await ledger.applyDecision(order.token, sku, "no");
     logEvent("offer.declined", { sku });
     return { status: "declined", next: sku === "sprint" ? "downsell" : "thanks" };
   }
   if (data.decision !== "yes") throw new HttpError(400, "Choose yes or no.");
-  if (sku === "solo" && order.sprint?.status === "succeeded") {
-    return { status: "skipped", next: "thanks" };
+  return startOfferCharge(ledger, stripe, items, order, sku);
+}
+
+async function postDecisionConfirm(request, env, deps, store, sku) {
+  const ledger = store || requireStore(env, deps);
+  const { stripe } = await loadStripeItems(env, deps);
+  const { data } = await readJson(request);
+  const order = await requirePaidOrder(ledger, data.orderToken);
+  if (order[sku]?.status === "succeeded") return { status: "succeeded", next: "thanks" };
+  const block = choiceBlocks(order, sku);
+  if (block === "bought") return { status: "skipped", next: "thanks" };
+  if (!order[sku]?.paymentIntentId) throw new HttpError(409, "There is no charge waiting to confirm.");
+  const paymentIntent = await stripe.getPaymentIntent(order[sku].paymentIntentId);
+  return settleOffer(ledger, order, sku, paymentIntent);
+}
+
+async function startOfferCharge(ledger, stripe, items, order, sku) {
+  const block = choiceBlocks(order, sku);
+  if (block === "bought") return { status: "skipped", next: "thanks" };
+  if (block === "open") {
+    throw new HttpError(409, `Finish or decline the ${offer(otherSku(sku)).name} before starting this one.`);
   }
   if (order[sku]?.status === "succeeded") return { status: "succeeded", next: "thanks" };
 
   if (sku === "sprint") {
-    const seats = await readSeats(env.PURCHASES);
-    if (!seats.includes(order.token) && seats.length >= offer("sprint").seatCap) {
-      throw new HttpError(409, "This First Offer Sprint cohort is full (6 of 6).");
-    }
+    const reservation = await ledger.reserveSeat(order.token, offer("sprint").seatCap);
+    if (!reservation.ok) throw new HttpError(409, "This First Offer Sprint cohort is full (6 of 6).");
   }
 
-  const pending = await resumePending(env, stripe, order, sku);
-  if (pending) return pending;
-
-  const attempt = order[sku]?.attempt || 1;
-  order[sku] = {
-    name: items[sku].name,
-    priceId: items[sku].priceId,
-    amount: items[sku].amount,
-    attempt,
-    status: "pending",
-    paymentIntentId: order[sku]?.paymentIntentId || "",
-  };
-  await saveOrder(env.PURCHASES, order);
-
   try {
+    const reconciled = await reconcileOffer(ledger, stripe, order, sku);
+    if (reconciled) return reconciled;
+
+    const latest = await ledger.getOrder(order.token);
+    const attempt = latest[sku]?.attempt || 1;
     const paymentIntent = await stripe.createPaymentIntent({
       amount: items[sku].amount,
-      currency: "usd",
-      customer: order.customerId,
-      payment_method: order.paymentMethodId,
+      currency: items[sku].currency,
+      customer: latest.customerId,
+      payment_method: latest.paymentMethodId,
       off_session: true,
       confirm: true,
       payment_method_types: ["card"],
       description: items[sku].name,
       metadata: {
-        order_token: order.token,
+        order_token: latest.token,
         sku,
+        attempt: String(attempt),
         funnel: "first-offer-kit",
       },
-    }, { idempotencyKey: `${sku}:${order.token}:${attempt}` });
-    return finishOffSession(env, order, paymentIntent, sku);
+    }, { idempotencyKey: `${sku}:${latest.token}:${attempt}` });
+    const recorded = await ledger.applyIntent(latest.token, {
+      ...intentRecord(sku, attempt, paymentIntent, latest.customerId),
+      name: items[sku].name,
+      priceId: items[sku].priceId,
+    });
+    return settleOffer(ledger, recorded, sku, paymentIntent);
   } catch (error) {
-    const paymentIntent = error.paymentIntent;
-    if (paymentIntent && (error.code === "authentication_required" || paymentIntent.status === "requires_action")) {
-      return finishOffSession(env, order, { ...paymentIntent, status: "requires_action" }, sku);
+    if (error instanceof HttpError || error instanceof ChargeError) throw error;
+    if (error.paymentIntent && (error.code === "authentication_required" || error.paymentIntent.status === "requires_action")) {
+      const latest = await ledger.getOrder(order.token);
+      const attempt = latest[sku]?.attempt || 1;
+      await ledger.applyIntent(order.token, intentRecord(sku, attempt, error.paymentIntent, latest.customerId));
+      const refreshed = await ledger.getOrder(order.token);
+      return settleOffer(ledger, refreshed, sku, { ...error.paymentIntent, status: "requires_action" });
     }
-    order[sku].status = "failed";
-    order[sku].attempt = attempt + 1;
-    await saveOrder(env.PURCHASES, order);
+    if (error.unknownOutcome || isOpenStatus(error.paymentIntent?.status)) {
+      const latest = await ledger.getOrder(order.token);
+      const attempt = latest[sku]?.attempt || 1;
+      if (error.paymentIntent?.id) {
+        await ledger.applyIntent(order.token, intentRecord(sku, attempt, error.paymentIntent, latest.customerId));
+        const refreshed = await ledger.getOrder(order.token);
+        return settleOffer(ledger, refreshed, sku, error.paymentIntent);
+      }
+      await ledger.applyUnknown(order.token, sku, attempt);
+      throw new HttpError(409, UNKNOWN_COPY);
+    }
+    if (sku === "sprint") await ledger.releaseSeat(order.token);
+    const latest = await ledger.getOrder(order.token);
+    const attempt = latest[sku]?.attempt || 1;
+    if (error.paymentIntent?.id) {
+      await ledger.applyIntent(order.token, intentRecord(sku, attempt, error.paymentIntent, latest.customerId));
+      await ledger.applyOffer(order.token, sku, { ...error.paymentIntent, status: "requires_payment_method" }, "failed");
+    } else {
+      await ledger.applyTerminalFailure(order.token, sku, attempt);
+    }
     logEvent("offer.declined_by_card", { sku });
     throw new HttpError(402, error.message || "The card was declined. Nothing else was charged.");
   }
 }
 
-async function postDecisionConfirm(request, env, deps, sku) {
-  const { stripe } = await loadStripeItems(env, deps);
-  const { data } = await readJson(request);
-  const order = await requirePaidOrder(env, data.orderToken);
-  if (order[sku]?.status === "succeeded") return { status: "succeeded", next: "thanks" };
-  if (!order[sku]?.paymentIntentId) throw new HttpError(409, "There is no charge waiting to confirm.");
-  const paymentIntent = await stripe.getPaymentIntent(order[sku].paymentIntentId);
-  assertIntentMatches(paymentIntent, order, order[sku].amount);
-  if (paymentIntent.metadata?.sku !== sku) throw new HttpError(409, "That payment is for a different offer.");
-  return finishOffSession(env, order, paymentIntent, sku);
-}
-
-async function resumePending(env, stripe, order, sku) {
-  if (order[sku]?.status !== "requires_action" || !order[sku].paymentIntentId) return null;
-  const paymentIntent = await stripe.getPaymentIntent(order[sku].paymentIntentId);
-  if (paymentIntent.status === "succeeded" || paymentIntent.status === "requires_action" || paymentIntent.status === "requires_confirmation") {
-    return finishOffSession(env, order, paymentIntent, sku);
+async function reconcileOffer(ledger, stripe, order, sku) {
+  const current = order[sku];
+  if (!current) return null;
+  if (current.status === "succeeded") return { status: "succeeded", next: "thanks" };
+  if (!current.paymentIntentId || !(isOpenStatus(current.status) || current.status === "unknown")) return null;
+  let paymentIntent;
+  try {
+    paymentIntent = await stripe.getPaymentIntent(current.paymentIntentId);
+  } catch (error) {
+    if (error.unknownOutcome) throw new HttpError(409, UNKNOWN_COPY);
+    throw error;
   }
-  order[sku].status = "failed";
-  order[sku].attempt = (order[sku].attempt || 1) + 1;
-  await saveOrder(env.PURCHASES, order);
-  return null;
+  return settleOffer(ledger, order, sku, paymentIntent);
 }
 
-async function finishOffSession(env, order, paymentIntent, sku) {
-  order[sku] = order[sku] || {};
-  if (!order[sku].name) order[sku].name = offer(sku).name;
-  order[sku].paymentIntentId = paymentIntent.id;
-  order[sku].amount = paymentIntent.amount || order[sku].amount;
-  if (paymentIntent.status === "succeeded") {
-    order[sku].status = "succeeded";
-    order.decisions[sku] = "yes";
-    rememberPaymentMethod(order, paymentIntent);
-    if (sku === "sprint") await addSeat(env.PURCHASES, order.token);
-    await saveOrder(env.PURCHASES, order);
-    logEvent("offer.paid", { sku, amount: order[sku].amount });
+async function settleOffer(ledger, order, sku, paymentIntent) {
+  if (paymentIntent.status === "succeeded" && sku === "sprint") {
+    const committed = await ledger.commitSeat(order.token);
+    if (!committed.ok) {
+      throw new HttpError(409, "This cohort filled before that bank check finished. Email Brandon with this order link so the charge can be reviewed.");
+    }
+  }
+  if (isTerminalFailure(paymentIntent.status) && sku === "sprint") {
+    const recorded = order.intents?.[paymentIntent.id];
+    const currentAttempt = order.sprint?.attempt || 1;
+    if (!recorded || recorded.attempt === currentAttempt) await ledger.releaseSeat(order.token);
+  }
+  const mode = paymentIntent.status === "succeeded" ? "succeeded" : (isTerminalFailure(paymentIntent.status) ? "failed" : "");
+  let saved;
+  try {
+    saved = await ledger.applyOffer(order.token, sku, paymentIntent, mode);
+  } catch (error) {
+    if (error instanceof ChargeError && paymentIntent.status === "succeeded" && sku === "sprint") {
+      await ledger.releaseSeat(order.token);
+    }
+    throw error;
+  }
+  if (saved[sku]?.status === "succeeded") {
+    logEvent("offer.paid", { sku, amount: saved[sku].amount });
     return { status: "succeeded", next: "thanks" };
   }
-  if (paymentIntent.status === "requires_action" || paymentIntent.status === "requires_confirmation") {
-    order[sku].status = "requires_action";
-    await saveOrder(env.PURCHASES, order);
+  if (saved[sku]?.status === "requires_action") {
     logEvent("offer.authentication_required", { sku });
-    return {
-      status: "requires_action",
-      clientSecret: paymentIntent.client_secret,
-      next: "authenticate",
-    };
+    return { status: "requires_action", clientSecret: paymentIntent.client_secret, next: "authenticate" };
   }
-  order[sku].status = paymentIntent.status || "failed";
-  order[sku].attempt = (order[sku].attempt || 1) + 1;
-  await saveOrder(env.PURCHASES, order);
-  throw new HttpError(402, "The bank did not complete that charge. Nothing else was charged.");
+  if (saved[sku]?.status === "processing" || saved[sku]?.status === "unknown") {
+    return { status: saved[sku].status, next: "wait", message: UNKNOWN_COPY };
+  }
+  if (saved[sku]?.status === "failed") {
+    throw new HttpError(402, "The card was declined. Nothing else was charged.");
+  }
+  return { status: saved[sku]?.status || "unknown", next: "wait", message: UNKNOWN_COPY };
 }
 
-async function postSubmission(request, env) {
+async function postSubmission(request, store) {
+  const ledger = store;
   const { data } = await readJson(request);
-  const order = await requirePaidOrder(env, data.orderToken);
+  const order = await requirePaidOrder(ledger, data.orderToken);
   const kind = data.kind === "solo" ? "solo" : data.kind === "voice" ? "voice" : "";
   if (!kind) throw new HttpError(400, "Say which review this is for.");
-  if (kind === "voice" && order.lines?.voice?.status !== "succeeded") {
-    throw new HttpError(403, "The voice-note review is not on this order.");
-  }
-  if (kind === "solo" && order.solo?.status !== "succeeded") {
-    throw new HttpError(403, "Sprint Solo is not on this order.");
-  }
+  if (kind === "voice" && order.lines?.voice?.status !== "succeeded") throw new HttpError(403, "The voice-note review is not on this order.");
+  if (kind === "solo" && order.solo?.status !== "succeeded") throw new HttpError(403, "Sprint Solo is not on this order.");
   const text = String(data.text || "").replace(/\u0000/g, "").trim();
   if (text.length < 20) throw new HttpError(400, "Paste the offer you want reviewed (at least a few lines).");
   if (text.length > 20000) throw new HttpError(400, "That is too long. Send the one-page offer, not the whole kit.");
-  order.submissions[kind] = { text, submittedAt: new Date().toISOString() };
-  await saveOrder(env.PURCHASES, order);
+  const saved = await ledger.applySubmission(order.token, kind, text, new Date().toISOString());
   logEvent("submission.saved", { sku: kind });
-  return { ok: true, submittedAt: order.submissions[kind].submittedAt };
+  return { ok: true, submittedAt: saved.submissions[kind].submittedAt };
 }
 
-async function postWebhook(request, env, deps) {
+async function postWebhook(request, env, deps, store) {
+  const ledger = store || requireStore(env, deps);
   const secret = env.STRIPE_WEBHOOK_SECRET || "";
   if (!secret) throw new HttpError(503, "STRIPE_WEBHOOK_SECRET is not set.");
   const raw = await request.text();
   if (raw.length > JSON_LIMIT) throw new HttpError(413, "Body too large");
   const signature = request.headers.get("stripe-signature") || "";
-  const valid = await verifyStripeSignature(raw, signature, secret);
-  if (!valid) throw new HttpError(400, "Invalid Stripe signature.");
+  if (!await verifyStripeSignature(raw, signature, secret)) throw new HttpError(400, "Invalid Stripe signature.");
   let event;
   try {
     event = JSON.parse(raw);
@@ -402,70 +438,54 @@ async function postWebhook(request, env, deps) {
   }
   const paymentIntent = event.data?.object;
   if (!paymentIntent?.id) return { received: true, ignored: "no-intent" };
-  const token = paymentIntent.metadata?.order_token;
-  const order = await loadOrder(env.PURCHASES, token);
+  const order = await ledger.getOrder(paymentIntent.metadata?.order_token || "");
   if (!order) return { received: true, missing: true };
-  if (paymentIntent.metadata?.sku === "sprint" || paymentIntent.metadata?.sku === "solo") {
-    const sku = paymentIntent.metadata.sku;
-    if (type === "payment_intent.succeeded") {
-      await finishOffSession(env, order, paymentIntent, sku);
-    } else if (order[sku]?.status !== "succeeded" && order[sku]?.status !== "failed") {
-      order[sku] = order[sku] || { attempt: 1 };
-      if (!order[sku].name) order[sku].name = offer(sku).name;
-      order[sku].status = "failed";
-      order[sku].paymentIntentId = paymentIntent.id;
-      order[sku].attempt = (order[sku].attempt || 1) + 1;
-      await saveOrder(env.PURCHASES, order);
+  const recorded = order.intents?.[paymentIntent.id];
+  if (!recorded) return { received: true, ignored: "unknown-intent" };
+  try {
+    if (recorded.sku === "checkout") {
+      await ledger.applyCheckout(order.token, paymentIntent);
+    } else if (recorded.sku === "sprint" || recorded.sku === "solo") {
+      const current = order[recorded.sku];
+      if (type === "payment_intent.payment_failed" && current && (current.attempt || 1) !== recorded.attempt) {
+        return { received: true, ignored: "stale-attempt" };
+      }
+      if (type === "payment_intent.payment_failed" && current?.paymentIntentId && current.paymentIntentId !== paymentIntent.id && isOpenStatus(current.status)) {
+        return { received: true, ignored: "stale-attempt" };
+      }
+      await settleOffer(ledger, order, recorded.sku, paymentIntent.status ? paymentIntent : { ...paymentIntent, status: "failed" });
     }
-  } else if (type === "payment_intent.succeeded") {
-    await applyCheckout(env, order, paymentIntent);
-  } else if (order.checkout?.status !== "succeeded" && order.checkout?.paymentIntentId === paymentIntent.id) {
-    order.checkout.status = "failed";
-    await saveOrder(env.PURCHASES, order);
+  } catch (error) {
+    if (error instanceof HttpError || error instanceof ChargeError) {
+      return { received: true, ignored: "mismatch" };
+    }
+    throw error;
   }
   logEvent("webhook.applied", { type });
   return { received: true };
 }
 
-async function applyCheckout(env, order, paymentIntent) {
-  if (order.checkout.status === "succeeded" && paymentIntent.status !== "succeeded") return;
-  if (paymentIntent.id && order.checkout.paymentIntentId && paymentIntent.id !== order.checkout.paymentIntentId) {
-    throw new HttpError(409, "That payment is for a different checkout.");
-  }
-  if (Number.isInteger(paymentIntent.amount) && paymentIntent.amount !== order.checkout.amount) {
-    throw new HttpError(409, "The payment amount does not match this checkout.");
-  }
-  order.checkout.status = paymentIntent.status === "succeeded" ? "succeeded" : (paymentIntent.status || order.checkout.status);
-  if (paymentIntent.status === "succeeded") {
-    rememberPaymentMethod(order, paymentIntent);
-    const skus = String(paymentIntent.metadata?.skus || order.checkout.skus.join(",")).split(",").filter(Boolean);
-    for (const sku of skus) {
-      if (order.lines[sku]) order.lines[sku].status = "succeeded";
-    }
-    logEvent("checkout.paid", { amount: order.checkout.amount });
-  }
-  await saveOrder(env.PURCHASES, order);
-}
-
-function assertIntentMatches(paymentIntent, order, amount) {
-  if (paymentIntent.metadata?.order_token !== order.token) {
-    throw new HttpError(409, "That payment does not match this order.");
-  }
-  if (paymentIntent.amount !== amount) throw new HttpError(409, "The payment amount changed. Start checkout again.");
-}
-
-async function requireOrder(env, token) {
-  const order = await loadOrder(env.PURCHASES, token);
+async function requireOrder(store, token) {
+  if (!token) throw new HttpError(404, "That order link is not valid.");
+  const order = await store.getOrder(token);
   if (!order) throw new HttpError(404, "That order link is not valid.");
   return order;
 }
 
-async function requirePaidOrder(env, token) {
-  const order = await requireOrder(env, token);
+async function requirePaidOrder(store, token) {
+  const order = await requireOrder(store, token);
   if (order.checkout?.status !== "succeeded" || !order.paymentMethodId) {
     throw new HttpError(409, "The first payment is not complete yet.");
   }
   return order;
+}
+
+function publicView(order, seats) {
+  const view = publicOrder(order, seats.committed || [], seats.seatCap);
+  view.sprint.seatsTaken = seats.seatsTaken;
+  view.sprint.seatsRemaining = seats.seatsRemaining;
+  view.stage = stageOf(order);
+  return view;
 }
 
 async function readJson(request) {
@@ -504,11 +524,7 @@ function corsHeaders(request, env) {
 function json(data, status, extra) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-      ...extra,
-    },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra },
   });
 }
 

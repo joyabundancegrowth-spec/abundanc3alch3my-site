@@ -23,5 +23,15 @@
       // Replace with the id from `npx wrangler kv namespace create PURCHASES` before any deploy.
       "id": "00000000000000000000000000000000"
     }
+  ],
+  // One ledger object per order serializes payment writes. One roster object reserves Sprint seats before a charge.
+  "durable_objects": {
+    "bindings": [
+      { "name": "ORDER_LEDGER", "class_name": "OrderLedger" },
+      { "name": "SPRINT_ROSTER", "class_name": "SprintRoster" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["OrderLedger", "SprintRoster"] }
   ]
 }

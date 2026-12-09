@@ -38,7 +38,7 @@ export function displayItem(sku) {
     sku,
     name: item.name,
     role: item.role,
-    amount: item.displayCents,
+    amount: Number.isInteger(item.displayCents) ? item.displayCents : null,
     currency: "usd",
     source: "display",
     compareCents: item.compareCents || null,

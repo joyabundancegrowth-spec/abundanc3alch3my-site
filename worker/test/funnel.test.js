@@ -5,19 +5,13 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { displayTotal } from "../src/catalog.js";
 import { handleRequest } from "../src/handler.js";
-import { encodeStripeForm, verifyStripeSignature } from "../src/stripe.js";
+import { createMemoryStore } from "../src/store.js";
+import { createStripe, encodeStripeForm, verifyStripeSignature } from "../src/stripe.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-function memoryKv() {
-  const map = new Map();
-  return {
-    async get(key) { return map.has(key) ? map.get(key) : null; },
-    async put(key, value) { map.set(key, value); },
-  };
-}
-
 function testEnv(overrides = {}) {
+  const store = createMemoryStore();
   return {
     STRIPE_SECRET_KEY: "sk_test_123",
     STRIPE_PUBLISHABLE_KEY: "pk_test_123",
@@ -27,7 +21,8 @@ function testEnv(overrides = {}) {
     STRIPE_PRICE_VOICE: "price_voice",
     STRIPE_PRICE_SPRINT: "price_sprint",
     STRIPE_PRICE_SOLO: "price_solo",
-    PURCHASES: memoryKv(),
+    PURCHASES: store.kv,
+    store,
     ...overrides,
   };
 }
@@ -41,7 +36,7 @@ function mockStripe(behavior = {}) {
     price_solo: 4700,
     ...behavior.prices,
   };
-  const state = { intents: [], calls: [] };
+  const state = { intents: [], calls: [], saved: new Map() };
   const stripe = {
     state,
     async getPrice(id) {
@@ -52,7 +47,12 @@ function mockStripe(behavior = {}) {
       return { id: "cus_test" };
     },
     async createPaymentIntent(fields, opts) {
-      state.calls.push({ fields, opts });
+      const key = opts?.idempotencyKey || "";
+      if (key && state.saved.has(key)) {
+        state.calls.push({ fields, opts, replay: true });
+        return state.saved.get(key);
+      }
+      state.calls.push({ fields, opts, replay: false });
       const intent = {
         id: `pi_${state.intents.length + 1}`,
         amount: fields.amount,
@@ -61,21 +61,35 @@ function mockStripe(behavior = {}) {
         payment_method: fields.payment_method || null,
         client_secret: `cs_${state.intents.length + 1}`,
         metadata: fields.metadata,
-        status: fields.confirm ? "succeeded" : "requires_payment_method",
+        status: behavior.processingFor === fields.metadata?.sku ? "processing" : (fields.confirm ? "succeeded" : "requires_payment_method"),
       };
+      const remember = () => {
+        state.intents.push(intent);
+        if (key) state.saved.set(key, intent);
+      };
+      if (behavior.loseResponseFor && behavior.loseResponseFor === fields.metadata?.sku && !state.lost) {
+        state.lost = true;
+        remember();
+        const error = new Error("Stripe did not answer.");
+        error.unknownOutcome = true;
+        error.status = 0;
+        throw error;
+      }
       if (behavior.authFor && behavior.authFor === fields.metadata?.sku) {
         const error = new Error("Your bank needs to confirm this charge.");
         error.code = "authentication_required";
         error.paymentIntent = { ...intent, status: "requires_action" };
         state.intents.push(error.paymentIntent);
+        if (key) state.saved.set(key, error.paymentIntent);
         throw error;
       }
       if (behavior.declineFor && behavior.declineFor === fields.metadata?.sku) {
         const error = new Error("Your card was declined.");
         error.code = "card_declined";
+        error.unknownOutcome = false;
         throw error;
       }
-      state.intents.push(intent);
+      remember();
       return intent;
     },
     async getPaymentIntent(id) {
@@ -93,19 +107,19 @@ async function call(env, stripe, method, path, body, headers = {}) {
     headers: { "content-type": "application/json", ...headers },
     body: body === undefined ? undefined : (typeof body === "string" ? body : JSON.stringify(body)),
   });
-  const response = await handleRequest(request, env, { stripe });
+  const response = await handleRequest(request, env, { stripe, store: env.store });
   return { status: response.status, data: await response.json() };
 }
 
-async function payForKit(env, stripe, bumps = {}) {
+async function payForKit(env, stripe, bumps = {}, email = "buyer@example.com") {
   const checkout = await call(env, stripe, "POST", "/api/first-offer-kit/checkout", {
-    email: "buyer@example.com",
+    email,
     name: "Buyer Example",
     consent: true,
     bumps,
   });
   assert.equal(checkout.status, 200);
-  const intent = stripe.state.intents[0];
+  const intent = stripe.state.intents.at(-1);
   intent.status = "succeeded";
   intent.payment_method = "pm_card";
   const confirmed = await call(env, stripe, "POST", "/api/first-offer-kit/confirm", { orderToken: checkout.data.orderToken });
@@ -228,8 +242,7 @@ test("authentication-required upsell returns a client secret and confirms once",
   stripe.state.intents.find((intent) => intent.metadata.sku === "sprint").status = "succeeded";
   const confirmed = await call(env, stripe, "POST", "/api/first-offer-kit/upsell/confirm", { orderToken: paid.orderToken });
   assert.equal(confirmed.data.status, "succeeded");
-  const seats = JSON.parse(await env.PURCHASES.get("meta:sprint-seats"));
-  assert.deepEqual(seats, [paid.orderToken]);
+  assert.deepEqual(await env.store.committed(), [paid.orderToken]);
 });
 
 test("a declined upsell can be retried with a new idempotency key", async () => {
@@ -260,7 +273,7 @@ test("a declined upsell can be retried with a new idempotency key", async () => 
 test("the seventh sprint seat is refused", async () => {
   const env = testEnv();
   const stripe = mockStripe();
-  await env.PURCHASES.put("meta:sprint-seats", JSON.stringify(["a", "b", "c", "d", "e", "f"]));
+  env.store.seedRoster({ committed: ["a", "b", "c", "d", "e", "f"] });
   const paid = await payForKit(env, stripe);
   const full = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", {
     orderToken: paid.orderToken,
@@ -342,6 +355,229 @@ test("funnel pages do not hardcode dollar amounts", async () => {
     const text = await readFile(file, "utf8");
     assert.equal(/\$\d/.test(text), false, file);
   }
+});
+
+test("a lost Stripe response does not start a second Sprint charge", async () => {
+  const env = testEnv();
+  const stripe = mockStripe({ loseResponseFor: "sprint" });
+  const paid = await payForKit(env, stripe);
+  const first = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", {
+    orderToken: paid.orderToken,
+    decision: "yes",
+  });
+  assert.equal(first.status, 409);
+  assert.equal(first.data.error.includes("Nothing else was charged"), false);
+  const open = JSON.parse(await env.PURCHASES.get(`order:${paid.orderToken}`));
+  assert.equal(open.sprint.attempt, 1);
+  assert.equal(open.sprint.status, "unknown");
+  const second = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", {
+    orderToken: paid.orderToken,
+    decision: "yes",
+  });
+  assert.equal(second.status, 200);
+  assert.equal(second.data.status, "succeeded");
+  const sprintIntents = stripe.state.intents.filter((intent) => intent.metadata?.sku === "sprint");
+  assert.equal(sprintIntents.length, 1);
+  const keys = stripe.state.calls.filter((entry) => entry.fields?.metadata?.sku === "sprint").map((entry) => entry.opts.idempotencyKey);
+  assert.equal(keys[0], keys[1]);
+});
+
+test("processing is not a decline and a retry reuses the same attempt", async () => {
+  const env = testEnv();
+  const stripe = mockStripe({ processingFor: "sprint" });
+  const paid = await payForKit(env, stripe);
+  const first = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", {
+    orderToken: paid.orderToken,
+    decision: "yes",
+  });
+  assert.equal(first.status, 200);
+  assert.equal(first.data.status, "processing");
+  const pending = JSON.parse(await env.PURCHASES.get(`order:${paid.orderToken}`));
+  assert.equal(pending.sprint.attempt, 1);
+  const second = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", {
+    orderToken: paid.orderToken,
+    decision: "yes",
+  });
+  assert.equal(second.data.status, "processing");
+  assert.equal(stripe.state.calls.filter((entry) => entry.fields?.metadata?.sku === "sprint" && !entry.replay).length, 1);
+  const still = JSON.parse(await env.PURCHASES.get(`order:${paid.orderToken}`));
+  assert.equal(still.sprint.attempt, 1);
+});
+
+test("two buyers cannot take the last Sprint seat", async () => {
+  const env = testEnv();
+  const stripe = mockStripe();
+  env.store.seedRoster({ committed: ["s1", "s2", "s3", "s4", "s5"] });
+  const first = await payForKit(env, stripe, {}, "one@example.com");
+  const second = await payForKit(env, stripe, {}, "two@example.com");
+  const results = await Promise.all([
+    call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: first.orderToken, decision: "yes" }),
+    call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: second.orderToken, decision: "yes" }),
+  ]);
+  const won = results.filter((result) => result.status === 200 && result.data.status === "succeeded");
+  const blocked = results.filter((result) => result.status === 409);
+  assert.equal(won.length, 1);
+  assert.equal(blocked.length, 1);
+  assert.equal(stripe.state.intents.filter((intent) => intent.metadata?.sku === "sprint").length, 1);
+  assert.equal((await env.store.committed()).length, 6);
+});
+
+test("finishing bank authentication without a reserved seat does not take a seventh seat", async () => {
+  const env = testEnv();
+  const stripe = mockStripe();
+  const token = "ab".repeat(16);
+  await env.store.createOrder({
+    token,
+    email: "late@example.com",
+    customerId: "cus_test",
+    paymentMethodId: "pm_card",
+    consentText: "saved",
+    checkout: { paymentIntentId: "pi_kit", amount: 1701, status: "succeeded", skus: ["kit"] },
+    lines: { kit: { name: "The First Offer Kit", amount: 1701, status: "succeeded", priceId: "price_kit" } },
+    sprint: { name: "First Offer Sprint", status: "requires_action", attempt: 1, paymentIntentId: "pi_late", amount: 19700, priceId: "price_sprint" },
+    solo: null,
+    decisions: { sprint: null, solo: null },
+    submissions: { voice: null, solo: null },
+    intents: {
+      pi_late: { paymentIntentId: "pi_late", sku: "sprint", attempt: 1, amount: 19700, currency: "usd", customerId: "cus_test" },
+    },
+  });
+  env.store.seedRoster({ committed: ["s1", "s2", "s3", "s4", "s5", "s6"] });
+  stripe.state.intents.push({
+    id: "pi_late",
+    amount: 19700,
+    currency: "usd",
+    customer: "cus_test",
+    status: "succeeded",
+    metadata: { sku: "sprint", order_token: token },
+    payment_method: "pm_card",
+  });
+  const confirmed = await call(env, stripe, "POST", "/api/first-offer-kit/upsell/confirm", { orderToken: token });
+  assert.equal(confirmed.status, 409);
+  const order = await env.store.getOrder(token);
+  assert.notEqual(order.sprint.status, "succeeded");
+  assert.equal((await env.store.committed()).includes(token), false);
+});
+
+test("a slow confirm cannot erase a Sprint that was paid while it waited", async () => {
+  const env = testEnv();
+  const stripe = mockStripe();
+  const paid = await payForKit(env, stripe);
+  const order = JSON.parse(await env.PURCHASES.get(`order:${paid.orderToken}`));
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  const original = stripe.getPaymentIntent.bind(stripe);
+  stripe.getPaymentIntent = async (id) => {
+    if (id === order.checkout.paymentIntentId) await gate;
+    return original(id);
+  };
+  const confirmPromise = call(env, stripe, "POST", "/api/first-offer-kit/confirm", { orderToken: paid.orderToken });
+  const sprint = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "yes" });
+  assert.equal(sprint.data.status, "succeeded");
+  release();
+  const confirmed = await confirmPromise;
+  assert.equal(confirmed.status, 200);
+  const saved = await env.store.getOrder(paid.orderToken);
+  assert.equal(saved.checkout.status, "succeeded");
+  assert.equal(saved.sprint.status, "succeeded");
+});
+
+test("a stale failure webhook and a copied foreign charge do not change the open attempt", async () => {
+  const env = testEnv();
+  const stripe = mockStripe({ authFor: "sprint" });
+  const paid = await payForKit(env, stripe);
+  const first = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "yes" });
+  assert.equal(first.data.status, "requires_action");
+  const firstIntent = stripe.state.intents.find((intent) => intent.metadata?.sku === "sprint");
+  firstIntent.status = "canceled";
+  const canceled = await call(env, stripe, "POST", "/api/first-offer-kit/upsell/confirm", { orderToken: paid.orderToken });
+  assert.equal(canceled.status, 402);
+  const second = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "yes" });
+  assert.equal(second.data.status, "requires_action");
+  const open = await env.store.getOrder(paid.orderToken);
+  const stale = JSON.stringify({
+    type: "payment_intent.payment_failed",
+    data: { object: { ...firstIntent, status: "requires_payment_method" } },
+  });
+  const staleResult = await call(env, stripe, "POST", "/api/first-offer-kit/webhook", stale, {
+    "stripe-signature": await sign("whsec_test", stale, Math.floor(Date.now() / 1000)),
+  });
+  assert.equal(staleResult.data.ignored, "stale-attempt");
+  const foreign = JSON.stringify({
+    type: "payment_intent.succeeded",
+    data: {
+      object: {
+        id: "pi_foreign",
+        amount: 50,
+        currency: "eur",
+        customer: "cus_other",
+        status: "succeeded",
+        metadata: { order_token: paid.orderToken, sku: "sprint", funnel: "first-offer-kit" },
+      },
+    },
+  });
+  const foreignResult = await call(env, stripe, "POST", "/api/first-offer-kit/webhook", foreign, {
+    "stripe-signature": await sign("whsec_test", foreign, Math.floor(Date.now() / 1000)),
+  });
+  assert.equal(foreignResult.data.ignored, "unknown-intent");
+  const after = await env.store.getOrder(paid.orderToken);
+  assert.equal(after.sprint.status, "requires_action");
+  assert.equal(after.sprint.paymentIntentId, open.sprint.paymentIntentId);
+  assert.notEqual(after.sprint.status, "succeeded");
+});
+
+test("back navigation cannot buy both the Sprint and Solo", async () => {
+  const env = testEnv();
+  const stripe = mockStripe({ authFor: "sprint" });
+  const paid = await payForKit(env, stripe);
+  const waiting = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "yes" });
+  assert.equal(waiting.data.status, "requires_action");
+  const blocked = await call(env, stripe, "POST", "/api/first-offer-kit/downsell", { orderToken: paid.orderToken, decision: "yes" });
+  assert.equal(blocked.status, 409);
+  assert.equal(stripe.state.intents.filter((intent) => intent.metadata?.sku === "solo").length, 0);
+
+  const other = testEnv();
+  const otherStripe = mockStripe();
+  const buyer = await payForKit(other, otherStripe);
+  await call(other, otherStripe, "POST", "/api/first-offer-kit/upsell", { orderToken: buyer.orderToken, decision: "no" });
+  const solo = await call(other, otherStripe, "POST", "/api/first-offer-kit/downsell", { orderToken: buyer.orderToken, decision: "yes" });
+  assert.equal(solo.data.status, "succeeded");
+  const sprint = await call(other, otherStripe, "POST", "/api/first-offer-kit/upsell", { orderToken: buyer.orderToken, decision: "yes" });
+  assert.equal(sprint.data.status, "skipped");
+  assert.equal(otherStripe.state.intents.filter((intent) => intent.metadata?.sku === "sprint").length, 0);
+});
+
+test("Solo is charged at the configured Stripe Price", async () => {
+  const env = testEnv();
+  const stripe = mockStripe({ prices: { price_solo: 6700 } });
+  const paid = await payForKit(env, stripe);
+  await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "no" });
+  const solo = await call(env, stripe, "POST", "/api/first-offer-kit/downsell", { orderToken: paid.orderToken, decision: "yes" });
+  assert.equal(solo.data.status, "succeeded");
+  const charge = stripe.state.calls.find((entry) => entry.fields?.metadata?.sku === "solo");
+  assert.equal(charge.fields.amount, 6700);
+  const catalog = JSON.parse(await readFile(join(root, "first-offer-kit", "catalog.json"), "utf8"));
+  assert.equal(catalog.solo.displayCents, undefined);
+});
+
+test("Stripe 5xx and network failures are unknown outcomes, declines are not", async () => {
+  const down = createStripe("sk_test_x", async () => { throw new Error("socket reset"); });
+  await assert.rejects(() => down.createPaymentIntent({ amount: 100 }), (error) => error.unknownOutcome === true);
+  const server = createStripe("sk_test_x", async () => new Response(JSON.stringify({ error: { type: "api_error", message: "unavailable" } }), { status: 500, headers: { "content-type": "application/json" } }));
+  await assert.rejects(() => server.createPaymentIntent({ amount: 100 }), (error) => error.unknownOutcome === true && error.status === 500);
+  const decline = createStripe("sk_test_x", async () => new Response(JSON.stringify({ error: { type: "card_error", code: "card_declined", message: "no" } }), { status: 402, headers: { "content-type": "application/json" } }));
+  await assert.rejects(() => decline.createPaymentIntent({ amount: 100 }), (error) => error.unknownOutcome === false && error.code === "card_declined");
+});
+
+test("the thanks page confirms a payment and can retry", async () => {
+  const js = await readFile(join(root, "first-offer-kit", "kit.js"), "utf8");
+  const html = await readFile(join(root, "first-offer-kit", "thanks", "index.html"), "utf8");
+  const thanks = js.slice(js.indexOf("function initThanks"));
+  const tick = thanks.slice(thanks.indexOf("function tick"));
+  assert.match(html, /id="thanks-retry"/);
+  assert.ok(tick.indexOf("/api/first-offer-kit/confirm") < tick.indexOf("/api/first-offer-kit/order?token"));
+  assert.match(tick, /setTimeout\(tick/);
+  assert.equal(thanks.includes("Nothing else was charged"), false);
 });
 
 async function walk(dir) {

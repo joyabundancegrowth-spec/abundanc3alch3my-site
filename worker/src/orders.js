@@ -1,56 +1,7 @@
-const TOKEN = /^[a-f0-9]{32}$/;
-const SEATS_KEY = "meta:sprint-seats";
-
 export function newToken() {
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
   return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-export function orderKey(token) {
-  return `order:${token}`;
-}
-
-export async function saveOrder(kv, order) {
-  await kv.put(orderKey(order.token), JSON.stringify(order));
-  if (!order.email) return;
-  const emailKey = `buyer:${order.email.toLowerCase()}`;
-  const existing = JSON.parse((await kv.get(emailKey)) || "[]");
-  if (!existing.includes(order.token)) {
-    existing.push(order.token);
-    await kv.put(emailKey, JSON.stringify(existing));
-  }
-}
-
-export async function loadOrder(kv, token) {
-  if (!TOKEN.test(token || "")) return null;
-  const raw = await kv.get(orderKey(token));
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
-}
-
-export async function readSeats(kv) {
-  const raw = await kv.get(SEATS_KEY);
-  if (!raw) return [];
-  try {
-    const seats = JSON.parse(raw);
-    return Array.isArray(seats) ? seats : [];
-  } catch {
-    return [];
-  }
-}
-
-export async function addSeat(kv, token) {
-  const seats = await readSeats(kv);
-  if (!seats.includes(token)) {
-    seats.push(token);
-    await kv.put(SEATS_KEY, JSON.stringify(seats));
-  }
-  return seats;
 }
 
 export function stageOf(order) {

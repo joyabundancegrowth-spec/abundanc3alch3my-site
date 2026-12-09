@@ -1,5 +1,7 @@
 import { handleRequest } from "./handler.js";
 
+export { OrderLedger, SprintRoster } from "./objects.js";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);

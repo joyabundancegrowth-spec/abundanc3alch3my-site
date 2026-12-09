@@ -32,7 +32,7 @@
   function fillPrices(config) {
     document.querySelectorAll("[data-money]").forEach(function (node) {
       var item = config.items[node.getAttribute("data-money")];
-      if (item) node.textContent = money(item.amount, item.currency);
+      if (item && Number.isInteger(item.amount)) node.textContent = money(item.amount, item.currency);
     });
     document.querySelectorAll("[data-compare]").forEach(function (node) {
       var item = config.items[node.getAttribute("data-compare")];
@@ -207,7 +207,7 @@
       if (seat && sku === "sprint" && config.chargesEnabled) {
         seat.textContent = config.sprint.seatsRemaining + " of " + config.sprint.seatCap + " seats left in this cohort.";
       }
-      if (yes && config.items[sku]) {
+      if (yes && config.items[sku] && Number.isInteger(config.items[sku].amount)) {
         yes.textContent = "Yes, add " + config.items[sku].name + " and charge my card " + money(config.items[sku].amount, config.items[sku].currency);
       }
       if (!orderToken) {
@@ -222,12 +222,20 @@
       return api("/api/first-offer-kit/order?token=" + encodeURIComponent(orderToken));
     }).then(function (order) {
       if (!order) return;
-      if (order.checkoutStatus !== "succeeded") {
+      if (!order || order.checkoutStatus !== "succeeded") {
         status.textContent = "The kit payment is not complete yet.";
         yes.hidden = true;
         return;
       }
       setText("buyer-email", order.email);
+      var other = sku === "sprint" ? "solo" : "sprint";
+      if ((order.owned || []).some(function (item) { return item.sku === other; })) {
+        status.textContent = "You already chose the other option.";
+        yes.hidden = true;
+        no.textContent = "Continue to your kit";
+        no.setAttribute("href", "/first-offer-kit/thanks/?order=" + encodeURIComponent(orderToken));
+        return;
+      }
       var owned = (order.owned || []).some(function (item) { return item.sku === sku; });
       if (owned || (sku === "solo" && order.sprint && order.sprint.status === "succeeded")) {
         status.textContent = owned ? "This is already on your order." : "You already joined the Sprint.";
@@ -254,14 +262,20 @@
         });
         return result;
       }).then(function (result) {
+        if (!result) return;
         if (result.status === "succeeded" || result.next === "thanks" || result.status === "skipped") {
           location.href = "/first-offer-kit/thanks/?order=" + encodeURIComponent(orderToken);
           return;
         }
-        status.textContent = "The charge did not finish. You can try the button again.";
+        if (result.status === "processing" || result.status === "unknown") {
+          status.textContent = result.message || "We could not confirm whether the card was charged. Press Yes again to check the same payment.";
+          yes.disabled = false;
+          return;
+        }
+        status.textContent = "Press Yes again to check the same payment. A second charge is not started while the first one is still open.";
         yes.disabled = false;
       }).catch(function (error) {
-        status.textContent = error.message + " Your kit is still paid.";
+        status.textContent = error.message;
         yes.disabled = false;
       });
     });
@@ -293,20 +307,20 @@
   function initThanks() {
     var list = document.getElementById("owned-list");
     var status = document.getElementById("thanks-status");
+    var retry = document.getElementById("thanks-retry");
     if (!orderToken) {
       status.textContent = "This page opens from the link after you pay. There is no account to log into.";
       return;
     }
-    api("/api/first-offer-kit/config").then(function (config) {
-      fillPrices(config);
-      return api("/api/first-offer-kit/order?token=" + encodeURIComponent(orderToken));
-    }).then(function (order) {
-      if (order.checkoutStatus !== "succeeded") {
-        status.textContent = "This payment is not complete yet.";
-        return;
-      }
+    api("/api/first-offer-kit/config").then(fillPrices).catch(function () {});
+    var polls = 0;
+    var rendered = false;
+    function showOrder(order) {
+      if (rendered) return;
+      rendered = true;
       setText("buyer-email", order.email);
       status.textContent = "Paid with " + order.email + ". Keep this link. It is how you get back to what you bought.";
+      if (retry) retry.hidden = true;
       list.replaceChildren();
       order.owned.forEach(function (item) {
         var row = document.createElement("li");
@@ -325,8 +339,8 @@
       var hasSolo = order.owned.some(function (item) { return item.sku === "solo"; });
       if (hasVoice || hasSolo) {
         form.hidden = false;
-        if (!hasVoice) kind.querySelector('[value="voice"]').remove();
-        if (!hasSolo) kind.querySelector('[value="solo"]').remove();
+        if (!hasVoice && kind.querySelector('[value="voice"]')) kind.querySelector('[value="voice"]').remove();
+        if (!hasSolo && kind.querySelector('[value="solo"]')) kind.querySelector('[value="solo"]').remove();
       }
       form.addEventListener("submit", function (event) {
         event.preventDefault();
@@ -343,8 +357,30 @@
           button.disabled = false;
         });
       });
-    }).catch(function (error) {
-      status.textContent = error.message;
-    });
+    }
+    function tick() {
+      post("/api/first-offer-kit/confirm", { orderToken: orderToken }).catch(function () { return null; })
+        .then(function () { return api("/api/first-offer-kit/order?token=" + encodeURIComponent(orderToken)); })
+        .then(function (order) {
+          if (order.checkoutStatus === "succeeded") {
+            showOrder(order);
+            return;
+          }
+          if ((order.checkoutStatus === "processing" || order.checkoutStatus === "pending" || order.checkoutStatus === "unknown") && polls < 8) {
+            polls += 1;
+            status.textContent = "Confirming the payment. This page will check again.";
+            if (retry) retry.hidden = false;
+            setTimeout(tick, 1500);
+            return;
+          }
+          status.textContent = "The payment is not confirmed yet. Check again in a moment.";
+          if (retry) retry.hidden = false;
+        }).catch(function (error) {
+          status.textContent = error.message;
+          if (retry) retry.hidden = false;
+        });
+    }
+    if (retry) retry.addEventListener("click", function () { polls = 0; tick(); });
+    tick();
   }
 })();

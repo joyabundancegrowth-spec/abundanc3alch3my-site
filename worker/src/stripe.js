@@ -31,14 +31,36 @@ export function createStripe(secretKey, fetchImpl = fetch) {
       init.body = encodeStripeForm(params || {});
     }
     if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
-    const response = await fetchImpl(`https://api.stripe.com/v1${path}`, init);
-    const data = await response.json();
+    let response;
+    try {
+      response = await fetchImpl(`https://api.stripe.com/v1${path}`, init);
+    } catch (cause) {
+      const error = new Error("Stripe did not answer.");
+      error.unknownOutcome = true;
+      error.status = 0;
+      error.cause = cause;
+      throw error;
+    }
+    let data = {};
+    try {
+      data = await response.json();
+    } catch (cause) {
+      const error = new Error("Stripe sent an unreadable response.");
+      error.unknownOutcome = true;
+      error.status = response.status;
+      error.cause = cause;
+      throw error;
+    }
     if (!response.ok) {
       const stripeError = data.error || {};
       const error = new Error(stripeError.message || "Stripe request failed");
       error.status = response.status;
       error.code = stripeError.code || "";
+      error.type = stripeError.type || "";
       error.paymentIntent = stripeError.payment_intent || null;
+      error.unknownOutcome = response.status >= 500
+        || stripeError.type === "api_error"
+        || stripeError.type === "idempotency_error";
       throw error;
     }
     return data;
