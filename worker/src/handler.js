@@ -118,6 +118,9 @@ async function requireKitOrder(request, ledger) {
 }
 
 function assertKitPaid(order) {
+  if (order.lines?.kit?.status === "refunded") {
+    throw new HttpError(403, "Your access to this kit has ended.", { code: "access_ended" });
+  }
   if (order.checkout?.status !== "succeeded" || order.lines?.kit?.status !== "succeeded") {
     throw new HttpError(403, "The kit payment is not complete yet. Check your order link again after payment.");
   }
@@ -491,6 +494,7 @@ async function postWebhook(request, env, deps, store) {
     throw new HttpError(400, "Invalid JSON");
   }
   const type = event.type || "";
+  if (type === "charge.refunded") return postKitRefund(event, ledger);
   if (type !== "payment_intent.succeeded" && type !== "payment_intent.payment_failed") {
     return { received: true, ignored: type };
   }
@@ -520,6 +524,22 @@ async function postWebhook(request, env, deps, store) {
     throw error;
   }
   logEvent("webhook.applied", { type });
+  return { received: true };
+}
+
+async function postKitRefund(event, ledger) {
+  const charge = event.data?.object;
+  const paymentIntentId = typeof charge?.payment_intent === "string" ? charge.payment_intent : charge?.payment_intent?.id;
+  if (!paymentIntentId) return { received: true, ignored: "no-intent" };
+  const full = charge.refunded === true || (Number.isInteger(charge.amount) && charge.amount > 0 && charge.amount_refunded >= charge.amount);
+  if (!full) return { received: true, ignored: "partial-refund" };
+  let order = await ledger.getOrderByCheckoutIntent(paymentIntentId);
+  if (!order && charge.metadata?.order_token) order = await ledger.getOrder(charge.metadata.order_token);
+  if (!order || order.checkout?.paymentIntentId !== paymentIntentId || !order.lines?.kit) {
+    return { received: true, ignored: "not-kit-checkout" };
+  }
+  await ledger.refundKit(order.token, paymentIntentId, { chargeId: charge.id || "", eventId: event.id || "" });
+  logEvent("kit.refunded", {});
   return { received: true };
 }
 

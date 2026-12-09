@@ -43,6 +43,12 @@ Blueprint delivery is still by email: Brandon receives birth details, sends the 
 3. Call `POST /api/first-offer-kit/kit-access` with that original order token. It returns the existing `kitToken`, or issues/indexes one for a legacy paid order. Do not put the original order token in the recovery link or email.
 4. Send `/first-offer-kit/kit/?token=<kitToken>` to the verified purchase email using the normal manual mailbox. Tell the buyer to bookmark it and keep it private. Keep tokens out of support notes and logs. This runbook does not authorize the agent to send recovery email without a user request.
 
+## Refunds
+
+A signed `charge.refunded` event revokes only a fully refunded kit checkout. The store looks up the checkout PaymentIntent, verifies the authoritative ledger and marks the kit line refunded atomically. Existing KV mirrors backfill the lookup for older orders. Metadata lookup is a verified fallback. The token stays indexed: content and both downloads return 403 with the access-ended code, and the reader shows the refund support message without content.
+
+Partial refunds and Sprint/Solo refunds do not revoke the kit. Duplicate events are harmless; refunded status takes precedence over later success or stale writes. Configure Stripe separately to deliver `charge.refunded`; no configuration was changed here. Individual refund events are intentionally ignored because they lack the charge's cumulative refund total. Dispute handling remains a follow-up.
+
 **Provider follow-ups:** automatic access email needs an email provider. Review notifications, reply-by dates and an operator review queue are also still absent; do not claim submissions notify Brandon. Until those are connected, Brandon must check the purchase records for submissions made through the thanks page. The community link remains available by manual email. Final refund terms, promised videos and real free-account usability runs remain launch work; the simulation in `run-1.md` is not a real three-provider test.
 
 ## Validation and release boundary

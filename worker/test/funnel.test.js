@@ -376,6 +376,73 @@ test("stale webhook signatures are rejected", async () => {
   assert.equal(ok, false);
 });
 
+async function refundEvent(env, stripe, charge, signed = true) {
+  const payload = JSON.stringify({ id: "evt_refund", type: "charge.refunded", data: { object: charge } });
+  const headers = signed ? { "stripe-signature": await sign("whsec_test", payload, Math.floor(Date.now() / 1000)) } : {};
+  return call(env, stripe, "POST", "/api/first-offer-kit/webhook", payload, headers);
+}
+
+test("a signed full checkout refund ends kit JSON and both downloads; another buyer remains active", async () => {
+  const env = testEnv();
+  const stripe = mockStripe();
+  const paid = await payForKit(env, stripe);
+  const other = await payForKit(env, stripe, {}, "other@example.com");
+  const order = await env.store.getOrder(paid.orderToken);
+  const result = await refundEvent(env, stripe, { id: "ch_kit", payment_intent: order.checkout.paymentIntentId, refunded: true, amount: order.checkout.amount });
+  assert.equal(result.status, 200);
+  for (const suffix of ["", "/download", "/download?format=html"]) {
+    const response = await handleRequest(new Request(`https://funnel.test/api/first-offer-kit/kit${suffix}`, { headers: { Authorization: `Bearer ${order.kitToken}` } }), env);
+    assert.equal(response.status, 403);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { error: "Your access to this kit has ended.", code: "access_ended" });
+  }
+  assert.equal((await env.store.getOrderByKitToken(order.kitToken)).lines.kit.status, "refunded");
+  const otherOrder = await env.store.getOrder(other.orderToken);
+  const stillActive = await handleRequest(new Request("https://funnel.test/api/first-offer-kit/kit", { headers: { Authorization: `Bearer ${otherOrder.kitToken}` } }), env);
+  assert.equal(stillActive.status, 200);
+});
+
+test("partial refunds and Sprint/Solo refunds do not revoke the kit", async () => {
+  const env = testEnv();
+  const stripe = mockStripe();
+  const paid = await payForKit(env, stripe);
+  const order = await env.store.getOrder(paid.orderToken);
+  const partial = await refundEvent(env, stripe, { payment_intent: order.checkout.paymentIntentId, refunded: false, amount: order.checkout.amount, amount_refunded: 100 });
+  assert.equal(partial.data.ignored, "partial-refund");
+  for (const sku of ["sprint", "solo"]) {
+    const result = await refundEvent(env, stripe, { payment_intent: `pi_${sku}`, refunded: true, metadata: { order_token: order.token } });
+    assert.equal(result.data.ignored, "not-kit-checkout");
+  }
+  assert.equal((await env.store.getOrder(order.token)).lines.kit.status, "succeeded");
+});
+
+test("refund amount comparison, metadata fallback and duplicate events are safe; late success cannot restore access", async () => {
+  const env = testEnv();
+  const stripe = mockStripe();
+  const paid = await payForKit(env, stripe);
+  const before = await env.store.getOrder(paid.orderToken);
+  // Exercise legacy metadata recovery when no PaymentIntent index is available.
+  env.store.getOrderByCheckoutIntent = async () => null;
+  const charge = { id: "ch_kit", payment_intent: before.checkout.paymentIntentId, refunded: false, amount: before.checkout.amount, amount_refunded: before.checkout.amount, metadata: { order_token: before.token } };
+  await refundEvent(env, stripe, charge);
+  const first = await env.store.getOrder(before.token);
+  await refundEvent(env, stripe, charge);
+  assert.deepEqual(await env.store.getOrder(before.token), first);
+  await env.store.applyCheckout(before.token, stripe.state.intents[0]);
+  await env.store.updateOrder(before.token, () => before);
+  assert.equal((await env.store.getOrder(before.token)).lines.kit.status, "refunded");
+});
+
+test("unsigned refunds cannot revoke kit access", async () => {
+  const env = testEnv();
+  const stripe = mockStripe();
+  const paid = await payForKit(env, stripe);
+  const order = await env.store.getOrder(paid.orderToken);
+  const response = await refundEvent(env, stripe, { payment_intent: order.checkout.paymentIntentId, refunded: true }, false);
+  assert.equal(response.status, 400);
+  assert.equal((await env.store.getOrder(order.token)).lines.kit.status, "succeeded");
+});
+
 test("funnel pages do not hardcode dollar amounts", async () => {
   const files = await walk(join(root, "first-offer-kit"));
   assert.ok(files.length >= 4);

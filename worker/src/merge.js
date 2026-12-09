@@ -245,6 +245,15 @@ export function applySubmission(latest, kind, text, submittedAt) {
   return next;
 }
 
+export function applyKitRefund(latest, paymentIntentId, refund) {
+  if (!latest || latest.checkout?.paymentIntentId !== paymentIntentId || !latest.lines?.kit) return latest;
+  if (latest.lines.kit.status === "refunded") return latest;
+  const next = structuredClone(latest);
+  next.lines.kit.status = "refunded";
+  next.kitRefund = refund;
+  return next;
+}
+
 export function applyDecision(latest, sku, decision) {
   const next = structuredClone(latest);
   if (next[sku]?.status === "succeeded") return next;
@@ -274,6 +283,7 @@ function mergeLines(current = {}, incoming = {}) {
     const right = incoming?.[sku];
     if (!left) out[sku] = right;
     else if (!right) out[sku] = left;
+    else if (left.status === "refunded" || right.status === "refunded") out[sku] = { ...left, ...right, status: "refunded" };
     else if (left.status === "succeeded" || right.status === "succeeded") out[sku] = { ...left, ...right, status: "succeeded" };
     else out[sku] = { ...left, ...right };
   }

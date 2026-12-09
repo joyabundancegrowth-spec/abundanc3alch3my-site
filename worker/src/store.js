@@ -2,6 +2,7 @@ import {
   applyCheckout,
   applyDecision,
   applyIntent,
+  applyKitRefund,
   applyOffer,
   applySubmission,
   applyTerminalFailure,
@@ -29,6 +30,7 @@ export function createMemoryStore() {
     if (!order?.token) return;
     kvData.set(`order:${order.token}`, JSON.stringify(order));
     if (order.kitToken) kvData.set(`kit:${order.kitToken}`, order.token);
+    if (order.checkout?.paymentIntentId) kvData.set(`checkout-intent:${order.checkout.paymentIntentId}`, order.token);
   }
 
   function mutate(token, producer) {
@@ -80,6 +82,13 @@ export function createMemoryStore() {
       const orderToken = kvData.get(`kit:${kitToken}`);
       const order = orders.get(orderToken);
       return order?.kitToken === kitToken ? structuredClone(order) : null;
+    },
+    async getOrderByCheckoutIntent(id) {
+      const order = [...orders.values()].find((entry) => entry.checkout?.paymentIntentId === id);
+      return order ? structuredClone(order) : null;
+    },
+    refundKit(token, paymentIntentId, refund) {
+      return mutate(token, (current) => applyKitRefund(current, paymentIntentId, refund));
     },
     updateOrder(token, producer) {
       return mutate(token, producer);
@@ -137,6 +146,7 @@ export function createBindingStore(env) {
     if (env.PURCHASES && order?.token) {
       try {
         await env.PURCHASES.put(`order:${order.token}`, JSON.stringify(order));
+        if (order.checkout?.paymentIntentId) await env.PURCHASES.put(`checkout-intent:${order.checkout.paymentIntentId}`, order.token);
       } catch (error) {
         console.error(JSON.stringify({ message: "kv mirror failed", error: error instanceof Error ? error.message : String(error) }));
       }
@@ -162,6 +172,35 @@ export function createBindingStore(env) {
       const order = await orderStub(token).getOrder();
       return order?.kitToken === kitToken ? order : null;
     },
+    async getOrderByCheckoutIntent(id) {
+      if (!id || !env.PURCHASES) return null;
+      const token = await env.PURCHASES.get(`checkout-intent:${id}`);
+      if (token) {
+        const order = await orderStub(token).getOrder();
+        if (order?.checkout?.paymentIntentId === id) return order;
+      }
+      // Older orders have only a KV mirror. Use it to locate a candidate, then
+      // verify against the authoritative ledger and repair the lookup index.
+      if (!env.PURCHASES.list) return null;
+      let cursor;
+      do {
+        const page = await env.PURCHASES.list({ prefix: "order:", ...(cursor ? { cursor } : {}) });
+        for (const key of page.keys) {
+          const raw = await env.PURCHASES.get(key.name);
+          let candidate;
+          try { candidate = JSON.parse(raw); } catch { continue; }
+          if (candidate?.checkout?.paymentIntentId !== id) continue;
+          const order = await orderStub(candidate.token).getOrder();
+          if (order?.checkout?.paymentIntentId === id) {
+            await env.PURCHASES.put(`checkout-intent:${id}`, order.token);
+            return order;
+          }
+        }
+        cursor = page.list_complete ? null : page.cursor;
+      } while (cursor);
+      return null;
+    },
+    refundKit: (token, paymentIntentId, refund) => mirror(orderStub(token).refundKit(paymentIntentId, refund)),
     applyCheckout: (token, paymentIntent) => mirror(orderStub(token).applyCheckout(paymentIntent)),
     applyOffer: (token, sku, paymentIntent, mode) => mirror(orderStub(token).applyOffer(sku, paymentIntent, mode)),
     applyUnknown: (token, sku, attempt) => mirror(orderStub(token).applyUnknown(sku, attempt)),

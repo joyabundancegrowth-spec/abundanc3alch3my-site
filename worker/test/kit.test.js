@@ -224,7 +224,7 @@ test("Durable Object kit tokens persist and binding-store KV lookup resolves onl
   };
   const ledger = new OrderLedger(ctx);
   const token = newToken();
-  data.set("order", { token, checkout: { status: "succeeded" }, lines: { kit: { status: "succeeded" } } });
+  data.set("order", { token, checkout: { status: "succeeded", paymentIntentId: "pi_legacy" }, lines: { kit: { status: "succeeded" } } });
   const kv = createMemoryStore().kv;
   const store = createBindingStore({ ORDER_LEDGER: { idFromName: (name) => name, get: () => ledger }, SPRINT_ROSTER: {}, PURCHASES: kv });
   const saved = await Promise.all([store.ensureKitToken(token), store.ensureKitToken(token)]);
@@ -239,6 +239,22 @@ test("Durable Object kit tokens persist and binding-store KV lookup resolves onl
   // Repeated creation cannot replace a token the ledger already issued.
   const repeated = await store.createOrder({ token, checkout: { status: "succeeded" }, lines: { kit: { status: "succeeded" } } });
   assert.equal(repeated.kitToken, saved[0].kitToken);
+  await store.refundKit(token, "pi_legacy", { eventId: "evt_full_refund" });
+  assert.equal((await store.getOrder(token)).lines.kit.status, "refunded");
+  await store.createOrder({ token, checkout: { status: "succeeded" }, lines: { kit: { status: "succeeded" } } });
+  assert.equal((await store.getOrder(token)).lines.kit.status, "refunded");
+});
+
+test("binding-store refund lookup backfills old KV mirrors and verifies the ledger", async () => {
+  const token = newToken();
+  const legacy = { token, checkout: { paymentIntentId: "pi_old" }, lines: { kit: { status: "succeeded" } } };
+  const kv = createMemoryStore().kv;
+  await kv.put(`order:${token}`, JSON.stringify(legacy));
+  kv.list = async () => ({ keys: [{ name: `order:${token}` }], list_complete: true });
+  const store = createBindingStore({ PURCHASES: kv, ORDER_LEDGER: { idFromName: (name) => name, get: () => ({ getOrder: async () => legacy }) } });
+  assert.equal((await store.getOrderByCheckoutIntent("pi_old")).token, token);
+  assert.equal(await kv.get("checkout-intent:pi_old"), token);
+  assert.equal(await store.getOrderByCheckoutIntent("pi_different"), null);
 });
 
 test("public content is flagged as a contract-only stub", () => {

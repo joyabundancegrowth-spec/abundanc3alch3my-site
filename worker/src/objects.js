@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { applyCheckout, applyDecision, applyIntent, applyOffer, applySubmission, applyTerminalFailure, applyUnknown, mergeOrder } from "./merge.js";
+import { applyCheckout, applyDecision, applyIntent, applyKitRefund, applyOffer, applySubmission, applyTerminalFailure, applyUnknown, mergeOrder } from "./merge.js";
 import { commitSeat, emptyRoster, holdsSeat, releaseSeat, reserveSeat, rosterSnapshot } from "./roster.js";
 import { offer } from "./catalog.js";
 import { newToken } from "./orders.js";
@@ -19,6 +19,10 @@ export class OrderLedger extends DurableObject {
 
   async applyCheckout(paymentIntent) {
     return this.#update((current) => applyCheckout(current, paymentIntent));
+  }
+
+  async refundKit(paymentIntentId, refund) {
+    return this.#update((current) => applyKitRefund(current, paymentIntentId, refund));
   }
 
   async applyOffer(sku, paymentIntent, mode) {

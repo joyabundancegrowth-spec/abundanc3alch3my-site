@@ -81,6 +81,7 @@ Listen for:
 
 - `payment_intent.succeeded`
 - `payment_intent.payment_failed`
+- `charge.refunded` (full checkout refunds end kit access)
 
 The buyer’s browser also confirms the PaymentIntent, so a slow webhook does not block the upsell. The webhook is what records the purchase if they close the tab. Unsigned requests are rejected.
 
@@ -144,3 +145,11 @@ The real content is in ignored `worker/private/kit-content.js`, with its canonic
 From `worker/`, `npm test` works without the private file: private-content checks skip while endpoint/access tests use the stub. Installing the real private module enables those quality checks. The ignored formatter forwarding module beside the private file supports its relative import locally. `npm run local` still uses the stub and denies requests for the Worker/private tree.
 
 Run `npm run launch-check` with the real private file installed. `KIT_CONTENT_FILE` may select another absolute file path; the default is `worker/private/kit-content.js` relative to the repository. The check fails on missing/stub content, internal placeholders and tracked interview markers. It never grants launch approval or deploys anything. The public history is intentionally not rewritten; earlier exposure cannot be undone by replacing HEAD.
+
+## Refund access revocation
+
+The Stripe webhook endpoint must also listen to `charge.refunded`. This code change does not update Stripe configuration. A signed full refund of the checkout PaymentIntent marks the kit line refunded and ends kit JSON and both download formats with the access-ended response. The read token remains indexed so buyers see a useful support message.
+
+New orders have a checkout-PaymentIntent lookup in PURCHASES. Older KV order mirrors can locate a candidate; the authoritative order ledger verifies the PaymentIntent before revocation. Charge metadata is a fallback, also checked against the checkout id. Full refunds are recognized by the full-refund flag or cumulative refunded amount reaching the charge amount. Partial refunds and Sprint/Solo refunds leave kit access in place. Refunded kit status cannot be restored by a delayed success event or stale order write.
+
+Individual `refund.created` / `refund.updated` events are not used: they do not reliably carry the cumulative charge-refund total needed to distinguish a full checkout refund. Listen to `charge.refunded`. Disputes and a payment time window remain separate follow-ups.

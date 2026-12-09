@@ -20,6 +20,7 @@
 
   async function checkAccess() {
     retry.hidden = true;
+    document.getElementById("kit").hidden = true;
     status.textContent = "Checking your access link...";
     if (token.length !== 32 || !/^[a-f0-9]{32}$/.test(token)) {
       status.textContent = "That kit link is not valid. Open the full link from your paid order, or email hello@brandonhuston.com.";
@@ -28,6 +29,11 @@
     try {
       var response = await fetch(endpoint, { headers: { Authorization: "Bearer " + token }, cache: "no-store", referrerPolicy: "no-referrer" });
       var data = await response.json();
+      if (data.code === "access_ended") {
+        document.getElementById("kit-content").replaceChildren();
+        status.textContent = "Your access to this kit has ended because the order was refunded. If this is a mistake, email hello@brandonhuston.com.";
+        return;
+      }
       if (!response.ok) throw new Error(data.error || "Could not open the kit.");
       render(data);
       status.textContent = "Your kit is ready" + (data.email ? " for " + data.email : "") + ". Start below.";
