@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
+    "launch-check": "node scripts/launch-check.mjs",
     "dev": "wrangler dev",
     "local": "node scripts/local.mjs",
     "types": "wrangler types"

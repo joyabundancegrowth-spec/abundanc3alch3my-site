@@ -19,6 +19,13 @@ section { margin: 2rem 0; padding: 1.5rem; border: 1px solid #cecbc4; border-rad
 pre { font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 0; }
 .prompt { font-family: ui-monospace, monospace; font-size: .9rem; background: #f7f6f3; padding: 1rem; border-radius: .3rem; }
 .video-slot { border-left: 3px solid #a08737; padding: .5rem .8rem; background: #faf7e9; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+th, td { border: 1px solid #aaa; padding: .5rem; vertical-align: top; text-align: left; min-width: 6rem; }
+.finish-checklist { list-style: none; padding: 0; }
+.finish-checklist li { margin: .8rem 0; }
+.finish-checklist label { font-weight: 400; line-height: 1.6; }
+.finish-checklist input { accent-color: #643661; }
 label { display: block; margin-bottom: .5rem; font-weight: 600; }
 textarea { display: block; width: 100%; padding: .7rem; margin-bottom: 1rem; }
 footer { padding: 0 0 2rem; }
@@ -31,4 +38,9 @@ footer { padding: 0 0 2rem; }
   .prompt { padding: 0; background: none; font-size: 9pt; }
   pre { font-size: 10pt; line-height: 1.4; }
   h2 { break-after: avoid; }
+  .table-wrap { overflow: visible; }
+  table { font-size: 7pt; table-layout: fixed; }
+  th, td { min-width: 0; overflow-wrap: anywhere; padding: 3pt; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
 }

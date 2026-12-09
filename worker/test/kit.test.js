@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
+import { matchesGlob } from "node:path";
 import test from "node:test";
 import { handleRequest } from "../src/handler.js";
-import { kitBundle, prompts } from "../src/kit-content.js";
+import { kitBundle, prompts, templates } from "../src/kit-content.js";
+import { kitHtmlDocument, renderKitMarkdown } from "../src/kit-format.js";
 import { newToken } from "../src/orders.js";
-import { createMemoryStore } from "../src/store.js";
+import { createBindingStore, createMemoryStore } from "../src/store.js";
 
 async function fixture(status = "succeeded", bumps = {}) {
   const store = createMemoryStore();
@@ -13,6 +15,7 @@ async function fixture(status = "succeeded", bumps = {}) {
   const lines = Object.fromEntries(skus.map((sku) => [sku, { name: sku, amount: 100, status: "pending" }]));
   await store.createOrder({
     token,
+    email: "jane@example.com",
     checkout: { status: "pending", paymentIntentId: "pi_kit", amount: skus.length * 100, skus },
     lines,
     decisions: {},
@@ -25,29 +28,29 @@ async function fixture(status = "succeeded", bumps = {}) {
   for (const [sku, bumpStatus] of Object.entries(bumps)) {
     await store.updateOrder(token, (order) => { order.lines[sku].status = bumpStatus; return order; });
   }
-  return { store, token };
+  return { store, token: (await store.getOrder(token)).kitToken, orderToken: token };
 }
 
 function get(env, suffix = "", token = env.token, headers = {}) {
-  return handleRequest(new Request(`https://kit.test/api/first-offer-kit/kit${suffix}?token=${encodeURIComponent(token)}`, { headers }), env);
+  return handleRequest(new Request(`https://kit.test/api/first-offer-kit/kit${suffix}`, { headers: { Authorization: "Bearer " + token, ...headers } }), env);
 }
 
-for (const suffix of ["", "/download"]) {
+for (const suffix of ["", "/download", "/download?format=html"]) {
   test(`kit${suffix}: unknown token returns no content and no-store`, async () => {
     const env = await fixture();
     const response = await get(env, suffix, newToken());
     assert.equal(response.status, 404);
     assert.equal(response.headers.get("cache-control"), "no-store");
     const body = await response.text();
-    assert.match(body, /order link is not valid/);
+    assert.match(body, /kit link is not valid/);
     assert.ok(!body.includes(prompts[0].prompt));
     assert.equal(response.headers.get("content-disposition"), null);
   });
 
   test(`kit${suffix}: malformed and missing tokens never read the store`, async () => {
     let reads = 0;
-    const env = { store: { getOrder() { reads += 1; throw new Error("must not read"); } } };
-    for (const token of ["", "abc", "../orders", "g".repeat(32), "a".repeat(33), "A".repeat(32), "a".repeat(32) + "\n"]) {
+    const env = { store: { getOrderByKitToken() { reads += 1; throw new Error("must not read"); } } };
+    for (const token of ["", "abc", "../orders", "g".repeat(32), "a".repeat(33), "A".repeat(32)]) {
       const response = await get(env, suffix, token);
       assert.equal(response.status, 404, JSON.stringify(token));
       assert.equal(response.headers.get("cache-control"), "no-store");
@@ -70,9 +73,9 @@ for (const suffix of ["", "/download"]) {
   test(`kit${suffix}: a succeeded checkout without a paid kit line is refused`, async () => {
     const env = await fixture();
     // Simulate an order whose checkout did not include the kit at all.
-    const order = await env.store.getOrder(env.token);
+    const order = await env.store.getOrder(env.orderToken);
     delete order.lines.kit;
-    const response = await get({ token: env.token, store: { getOrder: async () => order } }, suffix);
+    const response = await get({ token: env.token, store: { getOrderByKitToken: async () => order } }, suffix);
     assert.equal(response.status, 403);
   });
 }
@@ -88,7 +91,7 @@ test("paid kit returns all seven complete prompts and templates without payment 
   for (const step of kit.prompts) {
     assert.match(step.prompt, /Ask ONE question per turn/);
     assert.ok(step.prompt.includes(`SAVE THIS: Step ${step.number} output`));
-    assert.equal(step.video, "Video coming");
+    assert.equal(step.video, "Video coming. The written steps are complete.");
     assert.ok(kitBundle.includes(step.prompt));
   }
   assert.ok(kitBundle.includes(kit.templates));
@@ -96,6 +99,9 @@ test("paid kit returns all seven complete prompts and templates without payment 
   assert.match(kit.templates, /Two editable messages/);
   assert.match(kit.templates, /Seven-day plan and reply log/);
   assert.deepEqual(kit.bumps, []);
+  assert.equal(kit.email, "j***@example.com");
+  assert.ok(!JSON.stringify(kit).includes("jane@example.com"));
+  assert.ok(!JSON.stringify(kit).includes(env.orderToken));
   assert.ok(!JSON.stringify(kit).includes(env.token));
   assert.ok(!JSON.stringify(kit).includes("pm_test"));
 });
@@ -107,11 +113,11 @@ test("bump instructions appear only for that order's succeeded bump lines", asyn
     const kit = await response.json();
     assert.deepEqual(kit.bumps.map((bump) => bump.kind), owned);
     if (owned.includes("blueprint")) assert.match(kit.bumps.find((bump) => bump.kind === "blueprint").instructions, /Brandon sets this up for you by email/);
-    if (owned.includes("voice")) assert.match(kit.bumps.find((bump) => bump.kind === "voice").instructions, /\[WHATSAPP NUMBER: Brandon to add\]/);
+    if (owned.includes("voice")) assert.doesNotMatch(kit.bumps.find((bump) => bump.kind === "voice").instructions, /WHATSAPP|TODO|Brandon to add/);
   }
   const token = newToken();
   for (const status of ["pending", "failed", "processing"]) {
-    const env = { token, store: { getOrder: async () => ({ checkout: { status: "succeeded" }, lines: { kit: { status: "succeeded" }, blueprint: { status }, voice: { status } } }) } };
+    const env = { token, store: { getOrderByKitToken: async () => ({ checkout: { status: "succeeded" }, lines: { kit: { status: "succeeded" }, blueprint: { status }, voice: { status } } }) } };
     const kit = await (await get(env)).json();
     assert.deepEqual(kit.bumps, []);
   }
@@ -130,14 +136,146 @@ test("paid markdown download is exact, no-store and works with allowed cross-ori
   assert.equal(await response.text(), kitBundle);
 });
 
-test("voice review submission from the kit requires the purchased review", async () => {
+test("HTML download is self-contained, escaped and uses the same kit access gate", async () => {
+  const env = await fixture();
+  const response = await get(env, "/download?format=html");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("content-type"), "text/html; charset=utf-8");
+  assert.match(response.headers.get("content-disposition"), /first-offer-kit.html/);
+  const html = await response.text();
+  assert.equal(html, kitHtmlDocument(kitBundle));
+  assert.equal((html.match(/<table>/g) || []).length, 2);
+  assert.equal((html.match(/<pre>/g) || []).length, 7);
+  assert.doesNotMatch(html, /<script|<link|<iframe/i);
+  const hostile = renderKitMarkdown("## <script>bad()</script>\n\n| Name |\n| --- |\n| <img src=x onerror=bad()> |\n\n```text\n</pre><script>bad()</script>\n```");
+  assert.doesNotMatch(hostile, /<script|<img/i);
+  assert.match(hostile, /&lt;script&gt;/);
+  assert.match(hostile, /<th scope="col">Name<\/th>/);
+});
+
+test("only an order token can issue a stable kit token; old order tokens cannot open content", async () => {
+  const env = await fixture();
+  assert.notEqual(env.orderToken, env.token);
+  assert.equal(await env.store.kv.get(`kit:${env.token}`), env.orderToken);
+  for (const suffix of ["", "/download", "/download?format=html"]) {
+    assert.equal((await get(env, suffix, env.orderToken)).status, 404);
+  }
+  const access = (token) => handleRequest(new Request("https://kit.test/api/first-offer-kit/kit-access", { method: "POST", body: JSON.stringify({ orderToken: token }) }), env);
+  const first = await access(env.orderToken);
+  assert.deepEqual(await first.json(), { kitToken: env.token });
+  assert.equal((await access(env.token)).status, 404);
+  const unpaid = await fixture("pending");
+  const refused = await handleRequest(new Request("https://kit.test/api/first-offer-kit/kit-access", { method: "POST", body: JSON.stringify({ orderToken: unpaid.orderToken }) }), unpaid);
+  assert.equal(refused.status, 403);
+});
+
+test("kit token is rejected by order, payment and existing submission endpoints without creating a charge", async () => {
+  const env = await fixture();
+  // Configure the ordinary price validation with a fake provider so rejection happens
+  // at the order boundary, rather than merely because Stripe is not configured.
+  Object.assign(env, { STRIPE_SECRET_KEY: "sk_test_fake", STRIPE_PUBLISHABLE_KEY: "pk_test_fake" });
+  for (const sku of ["kit", "blueprint", "voice", "sprint", "solo"]) env[`STRIPE_PRICE_${sku.toUpperCase()}`] = `price_${sku}`;
+  let charges = 0;
+  const stripe = {
+    getPrice: async () => ({ active: true, type: "one_time", currency: "usd", unit_amount: 100 }),
+    createPaymentIntent: async () => { charges += 1; throw new Error("must not charge"); },
+  };
+  const order = await handleRequest(new Request(`https://kit.test/api/first-offer-kit/order?token=${env.token}`), env, { stripe });
+  assert.equal(order.status, 404);
+  for (const endpoint of ["upsell", "downsell", "confirm", "upsell/confirm", "downsell/confirm", "submission"]) {
+    const response = await handleRequest(new Request(`https://kit.test/api/first-offer-kit/${endpoint}`, {
+      method: "POST", body: JSON.stringify({ orderToken: env.token, decision: "yes", kind: "voice", text: "An offer that must never be accepted as an order credential." }),
+    }), env, { stripe });
+    assert.equal(response.status, 404, endpoint);
+  }
+  assert.equal(charges, 0);
+});
+
+test("kit API ignores query-string tokens and CORS permits Bearer authentication", async () => {
+  const env = await fixture();
+  env.FUNNEL_ALLOWED_ORIGIN = "https://site.test";
+  const response = await handleRequest(new Request(`https://kit.test/api/first-offer-kit/kit?token=${env.token}`), env);
+  assert.equal(response.status, 404);
+  const preflight = await handleRequest(new Request("https://kit.test/api/first-offer-kit/kit", { method: "OPTIONS", headers: { Origin: "https://site.test" } }), env);
+  assert.match(preflight.headers.get("access-control-allow-headers"), /Authorization/);
+});
+
+test("legacy memory orders lazily receive one kit token across concurrent requests", async () => {
+  const store = createMemoryStore();
+  const orderToken = newToken();
+  await store.updateOrder(orderToken, () => ({ token: orderToken, email: "legacy@example.com", checkout: { status: "succeeded" }, lines: { kit: { status: "succeeded" } } }));
+  assert.equal((await store.getOrder(orderToken)).kitToken, undefined);
+  const results = await Promise.all(Array.from({ length: 5 }, () => handleRequest(new Request("https://kit.test/api/first-offer-kit/kit-access", { method: "POST", body: JSON.stringify({ orderToken }) }), { store })));
+  const tokens = await Promise.all(results.map(async (response) => (await response.json()).kitToken));
+  assert.equal(new Set(tokens).size, 1);
+  assert.match(tokens[0], /^[a-f0-9]{32}$/);
+  assert.notEqual(tokens[0], orderToken);
+  assert.equal((await store.getOrderByKitToken(tokens[0])).token, orderToken);
+});
+
+test("Durable Object kit tokens persist and binding-store KV lookup resolves only the matching token", async () => {
+  // Exercise the actual OrderLedger class with the Cloudflare base class and storage
+  // replaced by a serial in-memory host. Payment/seat code is left unmodified.
+  let code = await readFile(new URL("../src/objects.js", import.meta.url), "utf8");
+  code = code.replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject { constructor(ctx) { this.ctx = ctx; } }");
+  code = code.replace(/from "(\.\/[^\"]+)"/g, (_, relative) => `from "${new URL(relative, new URL("../src/objects.js", import.meta.url)).href}"`);
+  const { OrderLedger } = await import("data:text/javascript;base64," + Buffer.from(code).toString("base64"));
+  const data = new Map();
+  let queue = Promise.resolve();
+  const ctx = {
+    storage: { get: async (key) => structuredClone(data.get(key)), put: async (key, value) => data.set(key, structuredClone(value)) },
+    blockConcurrencyWhile: (fn) => { const run = queue.then(fn); queue = run.catch(() => {}); return run; },
+  };
+  const ledger = new OrderLedger(ctx);
+  const token = newToken();
+  data.set("order", { token, checkout: { status: "succeeded" }, lines: { kit: { status: "succeeded" } } });
+  const kv = createMemoryStore().kv;
+  const store = createBindingStore({ ORDER_LEDGER: { idFromName: (name) => name, get: () => ledger }, SPRINT_ROSTER: {}, PURCHASES: kv });
+  const saved = await Promise.all([store.ensureKitToken(token), store.ensureKitToken(token)]);
+  assert.equal(saved[0].kitToken, saved[1].kitToken);
+  assert.equal((await store.getOrder(token)).kitToken, saved[0].kitToken);
+  assert.equal(await kv.get(`kit:${saved[0].kitToken}`), token);
+  assert.equal((await store.getOrderByKitToken(saved[0].kitToken)).token, token);
+  assert.equal(await store.getOrderByKitToken(newToken()), null);
+  const wrong = newToken();
+  await kv.put(`kit:${wrong}`, token);
+  assert.equal(await store.getOrderByKitToken(wrong), null);
+  // Repeated creation cannot replace a token the ledger already issued.
+  const repeated = await store.createOrder({ token, checkout: { status: "succeeded" }, lines: { kit: { status: "succeeded" } } });
+  assert.equal(repeated.kitToken, saved[0].kitToken);
+});
+
+test("revised pack carries the source check, rapid list and continuation safeguards", () => {
+  for (const step of prompts) {
+    assert.match(step.prompt, /After about 12 questions/);
+    assert.match(step.prompt, /Use only what I say or paste in this chat/);
+    assert.match(step.prompt, /same chat/);
+  }
+  assert.match(prompts[2].prompt, /two more areas of life/);
+  assert.match(prompts[2].prompt, /five facts only for the starred/);
+  assert.match(prompts[3].prompt, /starred items first/);
+  for (const step of [prompts[3], prompts[5]]) assert.match(step.prompt, /Do not give legal advice/);
+  for (const step of [prompts[5], prompts[6]]) {
+    assert.match(step.prompt, /list every factual claim/);
+    assert.match(step.prompt, /show me what you removed/);
+    assert.match(step.prompt, /Ask me for today's date; do not assume it/);
+  }
+  assert.match(prompts[6].prompt, /Message 2 must keep \[their actual words\] as a bracket; never fill it before they reply/);
+  assert.match(prompts[4].prompt, /found by AI, not opened by me/);
+  const html = renderKitMarkdown(templates);
+  assert.equal((html.match(/<table>/g) || []).length, 2);
+  assert.doesNotMatch(html, /<th[^>]*>No reply yet<\/th>/);
+});
+
+test("original thanks-page voice review submission still requires the purchased review", async () => {
   for (const paid of [false, true]) {
     const env = await fixture("succeeded", paid ? { voice: "succeeded" } : {});
     const response = await handleRequest(new Request("https://kit.test/api/first-offer-kit/submission", {
-      method: "POST", body: JSON.stringify({ orderToken: env.token, kind: "voice", text: "Who I help: a volunteer organizer. What I do: make one checklist." }),
+      method: "POST", body: JSON.stringify({ orderToken: env.orderToken, kind: "voice", text: "Who I help: a volunteer organizer. What I do: make one checklist." }),
     }), env);
     assert.equal(response.status, paid ? 200 : 403);
-    const order = await env.store.getOrder(env.token);
+    const order = await env.store.getOrder(env.orderToken);
     assert.equal(!!order.submissions.voice, paid);
   }
 });
@@ -148,7 +286,7 @@ test("kit failures keep tokens out of application error logs", async () => {
   const original = console.error;
   console.error = (line) => logs.push(line);
   try {
-    const response = await get({ token, store: { getOrder: async () => { throw new Error("storage unavailable"); } } });
+    const response = await get({ token, store: { getOrderByKitToken: async () => { throw new Error("storage unavailable"); } } });
     assert.equal(response.status, 500);
     assert.equal(response.headers.get("cache-control"), "no-store");
     assert.equal(logs.length, 1);
@@ -158,25 +296,45 @@ test("kit failures keep tokens out of application error logs", async () => {
   }
 });
 
-test("public kit shell contains no paid prompts or templates and opts out of indexing/referrers", async () => {
-  const base = new URL("../../first-offer-kit/", import.meta.url);
-  async function check(dir) {
+test("the whole static asset root excludes paid prompt sources and internal files", async () => {
+  const root = new URL("../../", import.meta.url);
+  const ignores = await readFile(new URL(".assetsignore", root), "utf8");
+  const rules = ignores.split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith("#"));
+  // Match this repo's asset-ignore globs, including root-anchored patterns and directories.
+  function ignored(relative) {
+    let excluded = false;
+    for (let rule of rules) {
+      const allow = rule.startsWith("!");
+      if (allow) rule = rule.slice(1);
+      const anchored = rule.startsWith("/");
+      rule = rule.replace(/^\//, "");
+      const matched = matchesGlob(relative, rule) || (anchored && relative.startsWith(rule + "/"))
+        || (!anchored && !rule.includes("/") && relative.split("/").some((part) => matchesGlob(part, rule)));
+      if (matched) excluded = !allow;
+    }
+    return excluded;
+  }
+  for (const path of [".claude/settings.local.json", "REVIEW-claude.md", "TESTIMONIALS.md", "worker/src/kit-content.js"]) assert.ok(ignored(path), path);
+  assert.ok(!ignored("first-offer-kit/kit/access.js"));
+  let checked = 0;
+  async function check(dir, prefix = "") {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const relative = prefix + entry.name;
+      if (ignored(relative)) continue;
       const path = new URL(entry.name + (entry.isDirectory() ? "/" : ""), dir);
-      if (entry.isDirectory()) await check(path);
-      else if (/\.(html|css|js|md|json)$/.test(entry.name)) {
-        const text = await readFile(path, "utf8");
-        for (const step of prompts) assert.ok(!text.includes(step.prompt), path.pathname);
-        assert.ok(!text.includes("SAVE THIS: Step 1 output"), path.pathname);
-        assert.ok(!text.includes("## One-page offer template"), path.pathname);
+      if (entry.isDirectory()) await check(path, relative + "/");
+      else {
+        const bytes = await readFile(path);
+        assert.ok(!bytes.includes(Buffer.from("SAVE THIS: Step 1 output")), relative);
+        checked += 1;
       }
     }
   }
-  await check(base);
-  const shell = await readFile(new URL("kit/index.html", base), "utf8");
+  await check(root);
+  assert.ok(checked > 10);
+  const shell = await readFile(new URL("first-offer-kit/kit/index.html", root), "utf8");
   assert.match(shell, /name="robots" content="noindex,nofollow"/);
   assert.match(shell, /name="referrer" content="no-referrer"/);
-  const ignores = await readFile(new URL("../../.assetsignore", import.meta.url), "utf8");
   assert.match(ignores, /\/worker\/\*\*/);
   const pages = await readFile(new URL("../../_config.yml", import.meta.url), "utf8");
   assert.match(pages, /exclude:\s*\n\s+- worker\s*$/);

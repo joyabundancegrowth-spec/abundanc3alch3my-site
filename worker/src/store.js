@@ -9,6 +9,7 @@ import {
   mergeOrder,
 } from "./merge.js";
 import { commitSeat, emptyRoster, holdsSeat, releaseSeat, reserveSeat, rosterSnapshot } from "./roster.js";
+import { newToken } from "./orders.js";
 
 function enqueue(map, key, task) {
   const previous = map.get(key) || Promise.resolve();
@@ -27,6 +28,7 @@ export function createMemoryStore() {
   function writeKv(order) {
     if (!order?.token) return;
     kvData.set(`order:${order.token}`, JSON.stringify(order));
+    if (order.kitToken) kvData.set(`kit:${order.kitToken}`, order.token);
   }
 
   function mutate(token, producer) {
@@ -66,7 +68,18 @@ export function createMemoryStore() {
       return Promise.resolve(order ? structuredClone(order) : null);
     },
     createOrder(order) {
-      return mutate(order.token, (current) => current ? mergeOrder(current, order) : order);
+      return mutate(order.token, (current) => ({
+        ...(current ? mergeOrder(current, order) : order),
+        kitToken: current?.kitToken || order.kitToken || newToken(),
+      }));
+    },
+    ensureKitToken(token) {
+      return mutate(token, (current) => current ? { ...current, kitToken: current.kitToken || newToken() } : null);
+    },
+    async getOrderByKitToken(kitToken) {
+      const orderToken = kvData.get(`kit:${kitToken}`);
+      const order = orders.get(orderToken);
+      return order?.kitToken === kitToken ? structuredClone(order) : null;
     },
     updateOrder(token, producer) {
       return mutate(token, producer);
@@ -130,10 +143,25 @@ export function createBindingStore(env) {
     }
     return order;
   }
+  async function indexKit(result) {
+    const order = await mirror(result);
+    if (order?.kitToken) {
+      if (!env.PURCHASES) throw new Error("PURCHASES binding is required for kit access.");
+      await env.PURCHASES.put(`kit:${order.kitToken}`, order.token);
+    }
+    return order;
+  }
   return {
     kv: env.PURCHASES || null,
     getOrder: (token) => orderStub(token).getOrder(),
-    createOrder: (order) => mirror(orderStub(order.token).createOrder(order)),
+    createOrder: (order) => indexKit(orderStub(order.token).createOrder(order)),
+    ensureKitToken: (token) => indexKit(orderStub(token).ensureKitToken()),
+    async getOrderByKitToken(kitToken) {
+      const token = await env.PURCHASES?.get(`kit:${kitToken}`);
+      if (!token) return null;
+      const order = await orderStub(token).getOrder();
+      return order?.kitToken === kitToken ? order : null;
+    },
     applyCheckout: (token, paymentIntent) => mirror(orderStub(token).applyCheckout(paymentIntent)),
     applyOffer: (token, sku, paymentIntent, mode) => mirror(orderStub(token).applyOffer(sku, paymentIntent, mode)),
     applyUnknown: (token, sku, attempt) => mirror(orderStub(token).applyUnknown(sku, attempt)),

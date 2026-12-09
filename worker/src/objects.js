@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { applyCheckout, applyDecision, applyIntent, applyOffer, applySubmission, applyTerminalFailure, applyUnknown, mergeOrder } from "./merge.js";
 import { commitSeat, emptyRoster, holdsSeat, releaseSeat, reserveSeat, rosterSnapshot } from "./roster.js";
 import { offer } from "./catalog.js";
+import { newToken } from "./orders.js";
 
 export class OrderLedger extends DurableObject {
   async getOrder() {
@@ -9,7 +10,11 @@ export class OrderLedger extends DurableObject {
   }
 
   async createOrder(order) {
-    return this.#update(() => order);
+    return this.#update((current) => ({ ...order, kitToken: current?.kitToken || order.kitToken || newToken() }));
+  }
+
+  async ensureKitToken() {
+    return this.#update((current) => current ? { ...current, kitToken: current.kitToken || newToken() } : null);
   }
 
   async applyCheckout(paymentIntent) {

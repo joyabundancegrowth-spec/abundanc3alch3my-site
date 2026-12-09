@@ -1,22 +1,50 @@
 # First Offer Kit delivery
 
-The paid source is `src/kit-content.js`. It exports seven complete interview prompts, templates, a labeled invented sample, a skip list, a finish checklist, and `kitBundle` (the exact Markdown download). Keep it in this flat Worker module: the uploader includes top-level `src/*.js` modules only. Do not copy the pack into static site files. `.assetsignore` excludes `worker/**` from Worker asset uploads. The root `_config.yml` also excludes `worker` from GitHub Pages' legacy Jekyll build; the Pages API reported legacy publishing from `main` at `/` on December 9, 2026. Keep both exclusions when changing hosting. The repository source itself is not an access-controlled store.
+## Content and assets
 
-The public `/first-offer-kit/kit/` page is an empty reader shell. Its `?token=` is the existing 32-character lowercase hex order token. The thank-you page builds that link from its `?order=` token once the existing payment flow confirms the order. There is no login. Anyone holding the link has access, so the page asks buyers to bookmark it and keep it private. Answers are saved by the buyer in their own document; the reader does not store them.
+The pack lives in flat Worker module `src/kit-content.js`. `src/kit-format.js` converts its limited Markdown format into escaped HTML. Both are top-level modules for the existing uploader. There are no new dependencies or secrets. `kitBundle` is the exact Markdown download; the HTML download uses the same bundle, with real tables and inline styles. Its header directs readers back to their kit link for the latest version.
 
-Both endpoints read the authoritative order store and require **both** `checkout.status` and `lines.kit.status` to be `succeeded`:
+`.assetsignore` excludes `worker/**`, `.claude/**`, root Markdown, review files and browser artifacts from Worker asset uploads. The root `_config.yml` excludes `worker` from GitHub Pages' legacy build. Keep both exclusions. Tests walk the whole asset root using the ignore patterns and reject the Step 1 saved-output marker in included files. Deploy from a clean checkout.
 
-- `GET /api/first-offer-kit/kit?token=...`: JSON for the reader.
-- `GET /api/first-offer-kit/kit/download?token=...`: the exact Markdown bundle as an attachment.
+**Open security follow-up:** the repository is public, so source exclusions do not make the prompt pack private on GitHub. Moving the content out of public git, or moving the Worker/content to private hosting, remains a separate launch decision (Claude P0-1). No repository visibility or hosting change was made here.
 
-Missing, malformed or unknown tokens return 404. An unpaid kit returns 403. Success and error responses use `Cache-Control: no-store`. The shell is noindex and sends no referrer. No new token logging or analytics is added. If the static site and API use separate hosts, set the reader's `fok-api-base` meta value just as for the existing funnel pages, and use the existing `FUNNEL_ALLOWED_ORIGIN` setting.
+## Separate kit access
 
-The server includes Blueprint and voice-review delivery instructions only for their respective succeeded line items. Blueprint enrollment is still a manual email handoff: see `TODO(blueprint-handoff)` in `src/kit-content.js`. This repo has a Blueprint Stripe purchase link but no engine enrollment endpoint. No URL was invented. The site search found no WhatsApp number; the paid review instructions show `[WHATSAPP NUMBER: Brandon to add]` and retain email and the existing submission endpoint. The reader's voice-review form uses that endpoint, whose purchase check remains authoritative.
+New orders receive a second random 128-bit token from `newToken()` in the order store's `createOrder`. `ORDER_LEDGER` stores it as `kitToken`. `PURCHASES` indexes `kit:{kitToken}` to the original order token. The in-memory store uses the same mapping. The kit lookup checks that the indexed order still owns that exact kit token. It reads the authoritative ledger, not the KV order mirror.
 
-All eight video positions (Start Here plus seven steps) say **Video coming**. The Skool community URL and final refund terms are still outstanding; the reader says so. There is no automatic access email in this change. These are remaining launch items, not completed integrations.
+After payment, the thanks page calls `POST /api/first-offer-kit/kit-access` with `{ "orderToken": "<original order token>" }`. This requires a succeeded checkout and kit line. Existing orders without `kitToken` receive one atomically when this endpoint is called. Repeated/concurrent calls keep the same token and repair its KV index. A failed index write fails the request; the thanks page can retry. KV propagation can also require a retry; no fallback accepts an order token as a kit token.
 
-Run `npm test` in `worker/`. The kit tests cover both endpoint gates, missing/malformed tokens, succeeded payment lines, bump visibility, exact download bytes, no-store, CORS on downloads, review submission authorization, application-log token omission, and the absence of the pack in static assets. The existing checkout, webhook, upsell and thanks-flow tests remain in place. No new dependencies are needed.
+The resulting link is `/first-offer-kit/kit/?token=<kitToken>`. The reader uses only `Authorization: Bearer <kitToken>` for:
 
-Local browser QA on December 9, 2026 used a synthetic paid order and no Stripe calls: seven rendered prompts and video slots, paid add-ons, copy, review submission, mobile overflow, print output, missing/unknown token recovery. The actual browser download was verified by SHA-256 against `kitBundle`; the attached browser downloaded normally even though its Playwright download event was not reported. The test tab was closed and the local preview stopped. Essence's AI test-buyer run and Claude's independent review are separate follow-up work.
+- `GET /api/first-offer-kit/kit`: prompts, templates, safe rendered tables, masked buyer email and purchased bump instructions.
+- `GET /api/first-offer-kit/kit/download`: exact Markdown attachment.
+- `GET /api/first-offer-kit/kit/download?format=html`: self-contained HTML attachment for Docs or printing.
 
-This task must remain on `cursor/first-offer-kit-funnel-c2ac`. Pull with rebase before every normal push. Do not deploy, touch Stripe, enable live charges, merge, or edit the other worker's sales-page files.
+Query-string authentication is not accepted by these endpoints. Every response is `Cache-Control: no-store`; the shell has noindex and no-referrer. The kit response contains neither the order token nor the full buyer email. The reader has no link back to a charge-capable order page. CORS permits Authorization for the existing allowed origins. If using separate hosts, set the reader's `fok-api-base` meta value and the existing `FUNNEL_ALLOWED_ORIGIN` setting.
+
+The kit token is strictly read-only: it cannot authenticate order, confirm, upsell, downsell, kit-token issuance or the existing submission endpoint. The kit review box prepares an email locally for the buyer to send; it makes no API write and includes neither token in the message. The original thanks-page submission box still uses the original order credential and purchase checks. No charge, seat, Stripe or webhook-payment logic was changed.
+
+**Recommended payment follow-up, not implemented:** refuse a later yes after a recorded no and apply an approved upsell time window. Those require Brandon's separate charge-logic decision. Refund/dispute access revocation is also unchanged.
+
+## Buyer tools and manual delivery
+
+The reader renders two template tables and provides rich HTML clipboard buttons. Each includes a plain-text format in the same clipboard item. If rich copying is unavailable, the reader directs buyers to the HTML download. The reply log includes silence in the Reply column. Finish checklist ticks are booleans in this browser's localStorage only; raw answers and offers are not stored there. Buyers save their SAVE blocks in their own document. Tick state does not sync between devices.
+
+All video positions say "Video coming. The written steps are complete." The paid text points to the sales page for refund terms without claiming they have been finalized. `npm run launch-check` separately rejects draft/proposed/preview/internal TODO strings and WhatsApp placeholders in the entire served pack and paid bump instructions; it is not part of `npm test` and is not proof of overall launch readiness.
+
+Blueprint delivery is still by email: Brandon receives birth details, sends the six business questions, then opens the existing flow. The actual six questions were not found in this repo and were not invented. Keep `TODO(blueprint-handoff)` in source. No WhatsApp number was added; `TODO(whatsapp-number)` stays in code only.
+
+## Manual lost-link recovery
+
+1. Ask the buyer to email `hello@brandonhuston.com` from the address used to pay. Do not send an access link to an unrelated address.
+2. In the correct Stripe account and mode, find the successful kit PaymentIntent using that email/customer. Read its `metadata.order_token`. This is lookup only: do not charge, refund or create a PaymentIntent as a recovery step. Verify the email and purchased kit against the matching order in the same environment.
+3. Call `POST /api/first-offer-kit/kit-access` with that original order token. It returns the existing `kitToken`, or issues/indexes one for a legacy paid order. Do not put the original order token in the recovery link or email.
+4. Send `/first-offer-kit/kit/?token=<kitToken>` to the verified purchase email using the normal manual mailbox. Tell the buyer to bookmark it and keep it private. Keep tokens out of support notes and logs. This runbook does not authorize the agent to send recovery email without a user request.
+
+**Provider follow-ups:** automatic access email needs an email provider. Review notifications, reply-by dates and an operator review queue are also still absent; do not claim submissions notify Brandon. Until those are connected, Brandon must check the purchase records for submissions made through the thanks page. The community link remains available by manual email. Final refund terms, promised videos and real free-account usability runs remain launch work; the simulation in `run-1.md` is not a real three-provider test.
+
+## Validation and release boundary
+
+Run `npm test` and `npm run launch-check` from `worker/`. Coverage includes distinct-token scopes, paid-only gates for both download formats, masked email, concurrent legacy token issuance, the actual ledger's token persistence through a mocked Durable Object host, KV lookup verification, escaped HTML, source-check instructions, CORS, no-store and static leaks. Existing payment/seat/webhook tests remain intact. Browser QA uses synthetic local orders and no Stripe calls.
+
+Stay on `cursor/first-offer-kit-funnel-c2ac`; pull with rebase before every normal push. Do not deploy, change Stripe or live-charge settings, merge, commit `REVIEW-claude.md`, or edit the other agent's sales-page files.

@@ -1,5 +1,11 @@
 .git
 .git/**
+.claude
+.claude/**
+REVIEW-*.md
+/*.md
+.playwright-cli
+.playwright-cli/**
 .wrangler
 .dev.vars
 /worker

@@ -315,7 +315,7 @@
     api("/api/first-offer-kit/config").then(fillPrices).catch(function () {});
     var polls = 0;
     var rendered = false;
-    function showOrder(order) {
+    function showOrder(order, kitToken) {
       if (rendered) return;
       rendered = true;
       setText("buyer-email", order.email);
@@ -334,7 +334,7 @@
         if (block) block.hidden = false;
       });
       var kitLink = document.getElementById("kit-access-link");
-      if (kitLink) kitLink.href = "/first-offer-kit/kit/?token=" + encodeURIComponent(orderToken);
+      if (kitLink) kitLink.href = "/first-offer-kit/kit/?token=" + encodeURIComponent(kitToken);
       var form = document.getElementById("review-form");
       var kind = document.getElementById("review-kind");
       var hasVoice = order.owned.some(function (item) { return item.sku === "voice"; });
@@ -365,8 +365,9 @@
         .then(function () { return api("/api/first-offer-kit/order?token=" + encodeURIComponent(orderToken)); })
         .then(function (order) {
           if (order.checkoutStatus === "succeeded") {
-            showOrder(order);
-            return;
+            return post("/api/first-offer-kit/kit-access", { orderToken: orderToken }).then(function (access) {
+              showOrder(order, access.kitToken);
+            });
           }
           if ((order.checkoutStatus === "processing" || order.checkoutStatus === "pending" || order.checkoutStatus === "unknown") && polls < 8) {
             polls += 1;

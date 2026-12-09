@@ -19,6 +19,7 @@ import {
 } from "./merge.js";
 import { newToken, publicOrder, stageOf } from "./orders.js";
 import { kitBundle, kitForOrder } from "./kit-content.js";
+import { kitHtmlDocument } from "./kit-format.js";
 import { createBindingStore, createMemoryStore } from "./store.js";
 import { createStripe, validatePrice, verifyStripeSignature } from "./stripe.js";
 
@@ -64,22 +65,28 @@ async function route(request, url, env, deps) {
   const path = url.pathname.replace(/\/$/, "") || "/";
   if (request.method === "GET" && path === "/api/first-offer-kit/config") return getConfig(env, deps);
   const store = storeFor(env, deps);
-  if (request.method === "GET" && (path === "/api/first-offer-kit/kit" || path === "/api/first-offer-kit/kit/download")) {
-    const token = url.searchParams.get("token") || "";
-    if (token.length !== 32 || !/^[a-f0-9]{32}$/.test(token)) throw new HttpError(404, "That kit link is not valid.");
+  if (request.method === "POST" && path === "/api/first-offer-kit/kit-access") {
     const ledger = store || requireStore(env, deps);
-    const order = await requireOrder(ledger, token);
-    if (order.checkout?.status !== "succeeded" || order.lines?.kit?.status !== "succeeded") {
-      throw new HttpError(403, "The kit payment is not complete yet. Check your order link again after payment.");
-    }
+    const { data } = await readJson(request);
+    const order = await requireOrder(ledger, data.orderToken);
+    assertKitPaid(order);
+    const saved = await ledger.ensureKitToken(order.token);
+    return { kitToken: saved.kitToken };
+  }
+  if (request.method === "GET" && (path === "/api/first-offer-kit/kit" || path === "/api/first-offer-kit/kit/download")) {
+    const ledger = store || requireStore(env, deps);
+    const order = await requireKitOrder(request, ledger);
     if (path.endsWith("/download")) {
-      return new Response(kitBundle, {
+      const format = url.searchParams.get("format") || "md";
+      if (format !== "md" && format !== "html") throw new HttpError(400, "Choose a Markdown or HTML download.");
+      return new Response(format === "html" ? kitHtmlDocument(kitBundle) : kitBundle, {
         headers: {
-          "content-type": "text/markdown; charset=utf-8",
-          "content-disposition": 'attachment; filename="first-offer-kit.md"',
+          "content-type": format === "html" ? "text/html; charset=utf-8" : "text/markdown; charset=utf-8",
+          "content-disposition": `attachment; filename="first-offer-kit.${format}"`,
           "cache-control": "no-store",
           "x-content-type-options": "nosniff",
           "x-robots-tag": "noindex, nofollow",
+          "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
         },
       });
     }
@@ -98,6 +105,21 @@ async function route(request, url, env, deps) {
   if (path === "/api/first-offer-kit/downsell/confirm") return postDecisionConfirm(request, env, deps, store, "solo");
   if (path === "/api/first-offer-kit/submission") return postSubmission(request, store);
   throw new HttpError(404, "Not found");
+}
+
+async function requireKitOrder(request, ledger) {
+  const token = request.headers.get("Authorization")?.match(/^Bearer ([a-f0-9]{32})$/)?.[1];
+  if (!token) throw new HttpError(404, "That kit link is not valid.");
+  const order = await ledger.getOrderByKitToken(token);
+  if (!order) throw new HttpError(404, "That kit link is not valid.");
+  assertKitPaid(order);
+  return order;
+}
+
+function assertKitPaid(order) {
+  if (order.checkout?.status !== "succeeded" || order.lines?.kit?.status !== "succeeded") {
+    throw new HttpError(403, "The kit payment is not complete yet. Check your order link again after payment.");
+  }
 }
 
 function storeFor(env, deps) {
@@ -542,7 +564,7 @@ function corsHeaders(request, env) {
   return {
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     Vary: "Origin",
   };
 }
