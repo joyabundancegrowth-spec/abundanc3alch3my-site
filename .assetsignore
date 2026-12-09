@@ -1,0 +1,11 @@
+.git
+.git/**
+.wrangler
+.dev.vars
+/worker
+/worker/**
+node_modules
+**/node_modules/**
+tests
+**/*.mp4
+**/.DS_Store

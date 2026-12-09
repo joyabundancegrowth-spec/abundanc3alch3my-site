@@ -1,0 +1,14 @@
+{
+  "name": "brandonhuston-first-offer-kit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "wrangler dev",
+    "local": "node scripts/local.mjs",
+    "types": "wrangler types"
+  },
+  "devDependencies": {
+    "wrangler": "^4.54.0"
+  }
+}
