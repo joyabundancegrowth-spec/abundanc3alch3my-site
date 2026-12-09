@@ -262,6 +262,14 @@ test("public content is flagged as a contract-only stub", () => {
   assert.ok(prompts.every((step) => step.prompt.startsWith("STUB PROMPT")));
 });
 
+test("stub templates and the sales FAQ use the contact-list wording", async () => {
+  const kit = await (await get(await fixture())).json();
+  assert.match(kit.templates, /## Contact list \(up to ten\)/);
+  assert.match(kit.templates, /Plan to find the rest: \[ \]/);
+  const sales = await readFile(new URL("../../first-offer-kit/index.html", import.meta.url), "utf8");
+  assert.doesNotMatch(sales, /ten-person list/);
+});
+
 test("production kit endpoints never serve stub text without the explicit local override", async () => {
   const env = await fixture();
   for (const value of [undefined, "0", 1]) {

@@ -50,6 +50,8 @@ test("private pack retains source, sensitive-work and date safeguards", options,
 });
 
 test("private bundle retains templates and honest evidence", options, () => {
+  assert.match(content.templates, /## Contact list \(up to ten\)/);
+  assert.match(content.templates, /Plan to find the rest: \[ \]/);
   assert.match(content.templates, /Why me/);
   assert.match(content.templates, /Reply/);
   assert.doesNotMatch(content.templates, /\| No reply yet \|/);

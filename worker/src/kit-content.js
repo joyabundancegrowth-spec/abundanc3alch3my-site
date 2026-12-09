@@ -12,10 +12,11 @@ export const prompts = Array.from({ length: 7 }, (_, index) => ({
 export const templates = `## STUB template 1
 [Private offer template]
 
-## STUB template 2
+## Contact list (up to ten)
 | STUB contact | STUB status |
 | --- | --- |
 | Placeholder | Placeholder |
+| Plan to find the rest: [ ] | |
 
 ## STUB template 3
 [Private message templates]
