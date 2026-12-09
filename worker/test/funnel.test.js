@@ -37,7 +37,7 @@ function mockStripe(behavior = {}) {
     price_solo: 4700,
     ...behavior.prices,
   };
-  const state = { intents: [], calls: [], saved: new Map() };
+  const state = { intents: [], calls: [], cancellations: [], saved: new Map() };
   const stripe = {
     state,
     async getPrice(id) {
@@ -96,6 +96,13 @@ function mockStripe(behavior = {}) {
     async getPaymentIntent(id) {
       const found = state.intents.find((intent) => intent.id === id);
       if (!found) throw new Error("missing intent");
+      return found;
+    },
+    async cancelPaymentIntent(id, opts) {
+      state.cancellations.push({ id, opts });
+      const found = await stripe.getPaymentIntent(id);
+      if (found.status === "succeeded" || found.status === "processing") throw new Error("Payment can no longer be cancelled");
+      found.status = "canceled";
       return found;
     },
   };
@@ -272,6 +279,114 @@ test("authentication-required upsell returns a client secret and confirms once",
   const confirmed = await call(env, stripe, "POST", "/api/first-offer-kit/upsell/confirm", { orderToken: paid.orderToken });
   assert.equal(confirmed.data.status, "succeeded");
   assert.deepEqual(await env.store.committed(), [paid.orderToken]);
+});
+
+for (const state of ["requires_action", "requires_confirmation", "requires_payment_method"]) {
+  test(`declining ${state} cancels first, frees the Sprint seat and allows Solo`, async () => {
+    const env = testEnv();
+    const stripe = mockStripe({ authFor: "sprint" });
+    const paid = await payForKit(env, stripe);
+    await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "yes" });
+    const intent = stripe.state.intents.find((entry) => entry.metadata?.sku === "sprint");
+    intent.status = state;
+    await env.store.updateOrder(paid.orderToken, (order) => { order.sprint.status = state; return order; });
+    const nativeCancel = stripe.cancelPaymentIntent;
+    stripe.cancelPaymentIntent = async (...args) => {
+      assert.notEqual((await env.store.getOrder(paid.orderToken)).decisions.sprint, "no");
+      return nativeCancel(...args);
+    };
+    const no = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "no" });
+    assert.equal(no.data.next, "downsell");
+    assert.equal(intent.status, "canceled");
+    const order = await env.store.getOrder(paid.orderToken);
+    assert.equal(order.sprint.status, "canceled");
+    assert.equal(order.decisions.sprint, "no");
+    assert.equal((await env.store.snapshot(6)).seatsTaken, 0);
+    const confirm = await call(env, stripe, "POST", "/api/first-offer-kit/upsell/confirm", { orderToken: paid.orderToken });
+    assert.equal(confirm.status, 409);
+    const solo = await call(env, stripe, "POST", "/api/first-offer-kit/downsell", { orderToken: paid.orderToken, decision: "yes" });
+    assert.equal(solo.data.status, "succeeded");
+    assert.equal(stripe.state.cancellations.length, 1);
+  });
+}
+
+test("a bank success before no is reconciled as paid rather than declined", async () => {
+  const env = testEnv();
+  const stripe = mockStripe({ authFor: "sprint" });
+  const paid = await payForKit(env, stripe);
+  await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "yes" });
+  stripe.state.intents.find((entry) => entry.metadata?.sku === "sprint").status = "succeeded";
+  const response = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "no" });
+  assert.equal(response.data.status, "succeeded");
+  assert.equal(response.data.next, "thanks");
+  assert.equal((await env.store.getOrder(paid.orderToken)).decisions.sprint, "yes");
+  assert.deepEqual(await env.store.committed(), [paid.orderToken]);
+});
+
+test("Solo authentication can be cancelled and a repeated no is idempotent", async () => {
+  const env = testEnv();
+  const stripe = mockStripe({ authFor: "solo" });
+  const paid = await payForKit(env, stripe);
+  await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "no" });
+  await call(env, stripe, "POST", "/api/first-offer-kit/downsell", { orderToken: paid.orderToken, decision: "yes" });
+  for (let i = 0; i < 2; i += 1) {
+    const response = await call(env, stripe, "POST", "/api/first-offer-kit/downsell", { orderToken: paid.orderToken, decision: "no" });
+    assert.equal(response.data.next, "thanks");
+  }
+  assert.equal((await env.store.getOrder(paid.orderToken)).solo.status, "canceled");
+  assert.equal(stripe.state.cancellations.length, 1);
+});
+
+test("confirm reconciles a legacy pending payment before applying the recorded-no guard", async () => {
+  const env = testEnv();
+  const stripe = mockStripe({ authFor: "sprint" });
+  const paid = await payForKit(env, stripe);
+  await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "yes" });
+  await env.store.applyDecision(paid.orderToken, "sprint", "no");
+  stripe.state.intents.find((entry) => entry.metadata?.sku === "sprint").status = "succeeded";
+  const response = await call(env, stripe, "POST", "/api/first-offer-kit/upsell/confirm", { orderToken: paid.orderToken });
+  assert.equal(response.data.status, "succeeded");
+  assert.equal((await env.store.getOrder(paid.orderToken)).decisions.sprint, "yes");
+  assert.equal(stripe.state.intents.filter((entry) => entry.metadata?.sku === "sprint").length, 1);
+});
+
+for (const state of ["processing", "unknown"]) {
+  test(`no while ${state} refuses without recording a decline or releasing a seat`, async () => {
+    const env = testEnv();
+    const stripe = mockStripe({ processingFor: "sprint" });
+    const paid = await payForKit(env, stripe);
+    await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "yes" });
+    await env.store.updateOrder(paid.orderToken, (order) => { order.sprint.status = state; return order; });
+    const response = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "no" });
+    assert.equal(response.status, 409);
+    assert.equal(response.data.error, "We're still checking that payment. Try again in a minute.");
+    assert.notEqual((await env.store.getOrder(paid.orderToken)).decisions.sprint, "no");
+    assert.equal(stripe.state.cancellations.length, 0);
+    assert.equal((await env.store.snapshot(6)).seatsTaken, 1);
+  });
+}
+
+test("an unconfirmed cancellation never records no", async () => {
+  const env = testEnv();
+  const stripe = mockStripe({ authFor: "sprint" });
+  const paid = await payForKit(env, stripe);
+  await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "yes" });
+  stripe.cancelPaymentIntent = async () => { throw new Error("response lost"); };
+  const response = await call(env, stripe, "POST", "/api/first-offer-kit/upsell", { orderToken: paid.orderToken, decision: "no" });
+  assert.equal(response.status, 409);
+  assert.notEqual((await env.store.getOrder(paid.orderToken)).decisions.sprint, "no");
+  assert.equal((await env.store.snapshot(6)).seatsTaken, 1);
+});
+
+test("Stripe cancellation client sends a POST with a stable idempotency key", async () => {
+  const stripe = createStripe("sk_test_fake", async (url, init) => {
+    assert.equal(url, "https://api.stripe.com/v1/payment_intents/pi_test/cancel");
+    assert.equal(init.method, "POST");
+    assert.equal(init.headers["Idempotency-Key"], "cancel-test");
+    assert.equal(init.body.get("cancellation_reason"), "requested_by_customer");
+    return new Response(JSON.stringify({ id: "pi_test", status: "canceled" }));
+  });
+  assert.equal((await stripe.cancelPaymentIntent("pi_test", { idempotencyKey: "cancel-test" })).status, "canceled");
 });
 
 test("a declined upsell can be retried with a new idempotency key", async () => {

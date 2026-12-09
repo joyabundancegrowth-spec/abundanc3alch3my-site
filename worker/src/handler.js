@@ -26,6 +26,7 @@ import { createStripe, validatePrice, verifyStripeSignature } from "./stripe.js"
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const JSON_LIMIT = 200000;
 const UNKNOWN_COPY = "We could not confirm whether the card was charged. Press Yes again to check the same payment. A second charge is not started while this one is still open.";
+const CHECKING_COPY = "We're still checking that payment. Try again in a minute.";
 
 export class HttpError extends Error {
   constructor(status, message, details = {}) {
@@ -306,6 +307,8 @@ async function postDecision(request, env, deps, store, sku) {
   const order = await requirePaidOrder(ledger, data.orderToken);
   if (data.decision === "no") {
     if (order[sku]?.status === "succeeded") return { status: "succeeded", next: "thanks" };
+    const settled = await cancelBeforeDeclining(ledger, env, deps, order, sku);
+    if (settled) return settled;
     await ledger.applyDecision(order.token, sku, "no");
     logEvent("offer.declined", { sku });
     return { status: "declined", next: sku === "sprint" ? "downsell" : "thanks" };
@@ -314,6 +317,33 @@ async function postDecision(request, env, deps, store, sku) {
   assertNotDeclined(order, sku);
   const { items, stripe } = await loadStripeItems(env, deps);
   return startOfferCharge(ledger, stripe, items, await ledger.getOrder(order.token), sku);
+}
+
+async function cancelBeforeDeclining(ledger, env, deps, order, sku) {
+  const current = order[sku];
+  if (!current) return null;
+  if (["processing", "unknown", "pending", "requires_capture"].includes(current.status)) {
+    throw new HttpError(409, CHECKING_COPY);
+  }
+  if (!["requires_action", "requires_confirmation", "requires_payment_method"].includes(current.status)) return null;
+  if (!current.paymentIntentId) throw new HttpError(409, CHECKING_COPY);
+  const stripe = stripeFor(env, deps);
+  let paymentIntent;
+  try {
+    paymentIntent = await stripe.cancelPaymentIntent(current.paymentIntentId, {
+      idempotencyKey: `cancel:${order.token}:${sku}:${current.paymentIntentId}`,
+    });
+  } catch {
+    // The bank may have finished before cancellation, or the cancel response
+    // may have been lost. Read the same payment; never assume it was cancelled.
+    try { paymentIntent = await stripe.getPaymentIntent(current.paymentIntentId); }
+    catch { throw new HttpError(409, CHECKING_COPY); }
+  }
+  if (paymentIntent.status === "succeeded") return settleOffer(ledger, order, sku, paymentIntent);
+  if (paymentIntent.status !== "canceled") throw new HttpError(409, CHECKING_COPY);
+  await ledger.applyOffer(order.token, sku, paymentIntent, "failed");
+  if (sku === "sprint") await ledger.releaseSeat(order.token);
+  return null;
 }
 
 function assertNotDeclined(order, sku) {
@@ -326,13 +356,17 @@ async function postDecisionConfirm(request, env, deps, store, sku) {
   const ledger = store || requireStore(env, deps);
   const { data } = await readJson(request);
   const order = await requirePaidOrder(ledger, data.orderToken);
-  assertNotDeclined(order, sku);
-  const { stripe } = await loadStripeItems(env, deps);
   if (order[sku]?.status === "succeeded") return { status: "succeeded", next: "thanks" };
+  let paymentIntent;
+  if (order[sku]?.paymentIntentId) {
+    const stripe = stripeFor(env, deps);
+    paymentIntent = await stripe.getPaymentIntent(order[sku].paymentIntentId);
+    if (paymentIntent.status === "succeeded") return settleOffer(ledger, order, sku, paymentIntent);
+  }
+  assertNotDeclined(order, sku);
   const block = choiceBlocks(order, sku);
   if (block === "bought") return { status: "skipped", next: "thanks" };
   if (!order[sku]?.paymentIntentId) throw new HttpError(409, "There is no charge waiting to confirm.");
-  const paymentIntent = await stripe.getPaymentIntent(order[sku].paymentIntentId);
   return settleOffer(ledger, order, sku, paymentIntent);
 }
 
@@ -460,7 +494,7 @@ async function settleOffer(ledger, order, sku, paymentIntent) {
   if (saved[sku]?.status === "processing" || saved[sku]?.status === "unknown") {
     return { status: saved[sku].status, next: "wait", message: UNKNOWN_COPY };
   }
-  if (saved[sku]?.status === "failed") {
+  if (isTerminalFailure(saved[sku]?.status)) {
     throw new HttpError(402, "The card was declined. Nothing else was charged.");
   }
   return { status: saved[sku]?.status || "unknown", next: "wait", message: UNKNOWN_COPY };

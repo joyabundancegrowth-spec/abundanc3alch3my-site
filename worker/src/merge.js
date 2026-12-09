@@ -182,7 +182,7 @@ export function applyOffer(latest, sku, paymentIntent, mode) {
     if (current.paymentIntentId && current.paymentIntentId !== paymentIntent.id && isOpenStatus(current.status)) return next;
     next[sku] = {
       ...current,
-      status: "failed",
+      status: paymentIntent.status === "canceled" ? "canceled" : "failed",
       attempt: recorded.attempt + 1,
       paymentIntentId: "",
       amount: current.amount || recorded.amount,
@@ -231,7 +231,7 @@ export function applyIntent(latest, record) {
         attempt: record.attempt,
         amount: record.amount,
         paymentIntentId: record.paymentIntentId,
-        status: current.status && current.status !== "failed" ? current.status : "pending",
+        status: current.status && !isTerminalFailure(current.status) ? current.status : "pending",
       };
     }
   }

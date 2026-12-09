@@ -293,12 +293,15 @@
       if (!orderToken) return;
       if (no.getAttribute("href") && no.getAttribute("href").indexOf("/thanks/") !== -1 && no.textContent.indexOf("Continue") === 0) return;
       event.preventDefault();
+      if (no.getAttribute("aria-disabled") === "true") return;
       var next = declineHref + "?order=" + encodeURIComponent(orderToken);
       no.setAttribute("aria-disabled", "true");
-      post(path, { orderToken: orderToken, decision: "no" }).then(function () {
-        location.href = next;
-      }).catch(function () {
-        location.href = next;
+      post(path, { orderToken: orderToken, decision: "no" }).then(function (result) {
+        location.href = result.status === "succeeded" || result.next === "thanks"
+          ? "/first-offer-kit/thanks/?order=" + encodeURIComponent(orderToken) : next;
+      }).catch(function (error) {
+        status.textContent = error.message;
+        no.removeAttribute("aria-disabled");
       });
     });
 

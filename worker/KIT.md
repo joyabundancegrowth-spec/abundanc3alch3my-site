@@ -62,3 +62,9 @@ Stay on `cursor/first-offer-kit-funnel-c2ac`; pull with rebase before every norm
 The box deployment script, maintained outside this repository, injects the real private module. No deploy script is added here. A direct Wrangler deploy from this repository uploads the stub; paid kit JSON and both downloads then return 503 instead of exposing placeholder text. Do not use direct deployment for a release.
 
 `ALLOW_STUB_KIT=1` is only for tests and `npm run local`, which set it explicitly. Keep that override unset in production. The real injected module exports a false stub flag and does not need the override. This runtime check supplements launch-check; it does not replace the private-content injection step.
+
+## Authentication and cancellation
+
+When a buyer declines an offer awaiting bank authentication or a payment method, the API cancels the existing PaymentIntent first and verifies cancellation before recording no. It records the terminal cancelled state, frees a Sprint reservation, and allows the other offer. Processing or unknown outcomes return a retry message and retain the reservation. A failed or uncertain cancellation never silently records no.
+
+Confirmation checks the existing payment before applying the recorded-no guard. If the bank already completed it, the order is settled as paid and the buyer continues to the kit. The No button stays on the page on a checking error; it does not navigate into the other offer with an unresolved payment. All cancellation tests use a fake Stripe provider; no live or test-account API calls were made in this task.

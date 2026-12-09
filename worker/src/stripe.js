@@ -79,6 +79,9 @@ export function createStripe(secretKey, fetchImpl = fetch) {
     getPaymentIntent(id) {
       return request("GET", `/payment_intents/${encodeURIComponent(id)}`);
     },
+    cancelPaymentIntent(id, opts) {
+      return request("POST", `/payment_intents/${encodeURIComponent(id)}/cancel`, { cancellation_reason: "requested_by_customer" }, opts);
+    },
   };
 }
 
