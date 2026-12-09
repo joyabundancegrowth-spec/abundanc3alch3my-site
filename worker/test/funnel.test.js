@@ -261,6 +261,15 @@ test("offer pages provide a restart link after a declined offer", async () => {
   }
 });
 
+test("offer delivery pages describe messages to people and a separate plan to find the rest", async () => {
+  for (const page of ["upsell", "downsell", "thanks"]) {
+    const html = await readFile(join(root, "first-offer-kit", page, "index.html"), "utf8");
+    assert.doesNotMatch(html, /messages to up to ten real people, plus a way/);
+    assert.match(html, /real people on your list \(up to ten\)/);
+    assert.match(html, /plan how to find the rest/i);
+  }
+});
+
 for (const [sku, endpoint] of [["sprint", "upsell"], ["solo", "downsell"]]) {
   test(`${sku}: a no recorded during the final order read prevents intent creation`, async () => {
     const env = testEnv();
