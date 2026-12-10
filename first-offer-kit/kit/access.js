@@ -6,6 +6,40 @@
   var status = document.getElementById("access-status");
   var retry = document.getElementById("retry");
 
+  function videoSlot(video, fallbackText, label) {
+    if (video && video.src) {
+      var wrap = document.createElement("div");
+      wrap.className = "video-embed";
+      if (video.kind === "mp4") {
+        var player = document.createElement("video");
+        player.controls = true;
+        player.preload = "metadata";
+        player.src = video.src;
+        player.setAttribute("aria-label", label);
+        wrap.append(player);
+      } else {
+        var frame = document.createElement("iframe");
+        frame.src = video.src;
+        frame.title = label;
+        frame.loading = "lazy";
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = "strict-origin-when-cross-origin";
+        frame.setAttribute("allow", "fullscreen; picture-in-picture");
+        wrap.append(frame);
+      }
+      return wrap;
+    }
+    if (!fallbackText) {
+      var empty = document.createElement("span");
+      empty.hidden = true;
+      return empty;
+    }
+    var note = document.createElement("p");
+    note.className = "video-slot";
+    note.textContent = fallbackText;
+    return note;
+  }
+
   function section(id, title, text, parent) {
     var block = document.createElement("section");
     block.id = id;
@@ -49,13 +83,12 @@
     var nav = document.getElementById("steps-nav");
     content.replaceChildren();
     nav.replaceChildren();
-    section("start", "Start here", data.startHere, content);
+    var startBlock = section("start", "Start here", data.startHere, content);
+    startBlock.insertBefore(videoSlot(data.videos && data.videos.start, "", "Start here video"), startBlock.querySelector("pre"));
     data.prompts.forEach(function (step) {
       var block = section("step-" + step.number, "Prompt " + step.number + ": " + step.title, step.prompt, content);
       block.querySelector("pre").className = "prompt";
-      var video = document.createElement("p");
-      video.className = "video-slot";
-      video.textContent = "Step video: " + step.video;
+      var video = videoSlot(data.videos && data.videos[String(step.number)], "Step video: " + step.video, "Step " + step.number + " video");
       var copy = document.createElement("button");
       copy.type = "button";
       copy.textContent = "Copy prompt " + step.number;

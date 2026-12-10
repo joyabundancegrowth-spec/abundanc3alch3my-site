@@ -72,3 +72,9 @@ Confirmation checks the existing payment before applying the recorded-no guard. 
 ## Runtime content fingerprints
 
 When the private module exists, the tracked-content check derives 25 distinct long text lines from it at run time and checks them literally with git grep. The asset-root test uses those same fingerprints. The original interview-marker checks remain active even in clean clones without private content. No private lines are copied into tracked tests, source or documentation, and failure output lists filenames rather than paid text.
+
+## Step videos
+
+`worker/src/kit-videos.js` holds `KIT_VIDEOS` with keys `start` and `1` to `7`, all empty for now. Empty means the kit page keeps saying "Short videos are coming". To add a video, paste its URL there, commit, push, and redeploy with the box deploy script. Accepted links: YouTube (watch, youtu.be, shorts, embed; shown through youtube-nocookie), Vimeo, or a same-site `.mp4` under `/first-offer-kit/`. Anything else is ignored.
+
+Privacy note: the embed is visible to anyone who has the kit link. Make YouTube uploads "unlisted" at minimum. The video file itself should never be in the public repo.

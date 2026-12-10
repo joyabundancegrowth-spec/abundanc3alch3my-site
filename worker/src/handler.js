@@ -20,6 +20,7 @@ import {
 import { newToken, publicOrder, stageOf } from "./orders.js";
 import { KIT_CONTENT_IS_STUB, kitBundle, kitForOrder } from "./kit-content.js";
 import { kitHtmlDocument } from "./kit-format.js";
+import { kitVideos } from "./kit-videos.js";
 import { createBindingStore, createMemoryStore } from "./store.js";
 import { createStripe, validatePrice, verifyStripeSignature } from "./stripe.js";
 
@@ -95,7 +96,7 @@ async function route(request, url, env, deps) {
         },
       });
     }
-    return kitForOrder(order);
+    return { ...kitForOrder(order), videos: kitVideos() };
   }
   if (request.method === "GET" && path === "/api/first-offer-kit/order") {
     return getOrder(store, url.searchParams.get("token"));
