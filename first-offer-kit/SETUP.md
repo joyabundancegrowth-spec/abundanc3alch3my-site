@@ -22,7 +22,7 @@ In the Stripe account that should take these payments, switch to **test mode** a
 | `STRIPE_PRICE_BLUEPRINT` | Founder Advantage Blueprint (checkout price) | 1900 cents |
 | `STRIPE_PRICE_VOICE` | Voice-note review | 2700 cents |
 | `STRIPE_PRICE_SPRINT` | First Offer Sprint | 19700 cents |
-| `STRIPE_PRICE_SOLO` | First Offer Sprint Solo | whatever that Price is (it may be 6700 cents, not 4700) |
+| `STRIPE_PRICE_SOLO` | First Offer Sprint Solo | 6700 cents ($67) |
 
 Prices must be active, one-time, and USD. A Price above 50000 cents is rejected. That cap lives in `worker/src/catalog.js` (`MAX_CHARGE_CENTS`).
 
