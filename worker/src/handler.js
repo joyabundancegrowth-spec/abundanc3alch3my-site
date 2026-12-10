@@ -382,7 +382,7 @@ async function startOfferCharge(ledger, stripe, items, order, sku) {
 
   if (sku === "sprint") {
     const reservation = await ledger.reserveSeat(order.token, offer("sprint").seatCap);
-    if (!reservation.ok) throw new HttpError(409, "This First Offer Sprint cohort is full (6 of 6).");
+    if (!reservation.ok) throw new HttpError(409, "The First Offer Sprint one-to-one spots are full (6 of 6).");
   }
 
   try {
@@ -468,7 +468,7 @@ async function settleOffer(ledger, order, sku, paymentIntent) {
   if (paymentIntent.status === "succeeded" && sku === "sprint") {
     const committed = await ledger.commitSeat(order.token);
     if (!committed.ok) {
-      throw new HttpError(409, "This cohort filled before that bank check finished. Email Brandon with this order link so the charge can be reviewed.");
+      throw new HttpError(409, "The one-to-one spots filled before that bank check finished. Email Brandon with this order link so the charge can be reviewed.");
     }
   }
   if (isTerminalFailure(paymentIntent.status) && sku === "sprint") {

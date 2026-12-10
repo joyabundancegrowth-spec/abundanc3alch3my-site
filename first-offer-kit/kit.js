@@ -209,7 +209,7 @@
       fillPrices(config);
       var seat = document.getElementById("seat-count");
       if (seat && sku === "sprint" && config.chargesEnabled) {
-        seat.textContent = config.sprint.seatsRemaining + " of " + config.sprint.seatCap + " seats left in this cohort.";
+        seat.textContent = config.sprint.seatsRemaining + " of " + config.sprint.seatCap + " one-to-one spots left.";
       }
       if (yes && config.items[sku] && Number.isInteger(config.items[sku].amount)) {
         yes.textContent = "Yes, add " + config.items[sku].name + " and charge my card " + money(config.items[sku].amount, config.items[sku].currency);
@@ -253,7 +253,7 @@
         return;
       }
       if (sku === "sprint" && config.chargesEnabled && config.sprint.seatsRemaining <= 0) {
-        status.textContent = "This cohort is full. You can still take the self-paced version.";
+        status.textContent = "The one-to-one spots are full. You can still take the self-paced version.";
         yes.hidden = true;
       }
     }).catch(function (error) {

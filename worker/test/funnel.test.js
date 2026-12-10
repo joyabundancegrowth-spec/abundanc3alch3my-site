@@ -865,3 +865,28 @@ test("Every sales-page photo of Brandon in yellow sunglasses says so in its alt 
     for (const tag of tags) assert.match(tag, /alt="[^"]*sunglasses[^"]*"/i, `${name} alt text mentions the sunglasses`);
   }
 });
+
+test("Sprint, Solo and thanks pages offer one-to-one WhatsApp support, with no group calls, Skool live builds or cohort wording", async () => {
+  const pages = [
+    ["first-offer-kit", "index.html"],
+    ["first-offer-kit", "upsell", "index.html"],
+    ["first-offer-kit", "downsell", "index.html"],
+    ["first-offer-kit", "thanks", "index.html"],
+  ];
+  const groupWording = /group|cohort|zoom|office hours|live (call|session|build|in skool)|weekly calls|up to six people|up to 6 people|six people/i;
+  for (const file of pages) {
+    const html = await readFile(join(root, ...file), "utf8");
+    const text = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ");
+    assert.doesNotMatch(text, groupWording, `${file.join("/")} still has group-call or cohort wording`);
+    const meta = [...html.matchAll(/<meta[^>]*content="([^"]*)"/gi)].map((m) => m[1]).join(" ");
+    assert.doesNotMatch(meta, groupWording, `${file.join("/")} meta still has group-call or cohort wording`);
+  }
+  for (const file of [["first-offer-kit", "kit.js"], ["worker", "src", "handler.js"]]) {
+    const src = await readFile(join(root, ...file), "utf8");
+    assert.doesNotMatch(src, /cohort/i, `${file.join("/")} still says cohort`);
+  }
+  const upsell = await readFile(join(root, "first-offer-kit", "upsell", "index.html"), "utf8");
+  assert.match(upsell, /riff back and forth with him on WhatsApp/);
+  const thanks = await readFile(join(root, "first-offer-kit", "thanks", "index.html"), "utf8");
+  assert.match(thanks, /wa\.me\/14582816469\?text=Hi%20Brandon%2C%20I%20joined%20the%20First%20Offer%20Sprint/);
+});
