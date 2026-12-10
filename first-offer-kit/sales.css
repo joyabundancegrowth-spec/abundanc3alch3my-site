@@ -539,3 +539,5 @@ figure{margin:0}
 .method-photo{max-width:360px;margin:10px 0 35px}
 .method-photo img{aspect-ratio:4/5;object-fit:cover}
 .footer-avatar{display:block;width:120px;height:120px;border-radius:50%;margin:0 auto 28px;border:3px solid var(--orange);object-fit:cover}
+.mid-photo{max-width:560px;margin:34px 0}
+.story-photo img[src*="airport"],.story-photo img[src*="blue-wall"]{aspect-ratio:4/5}

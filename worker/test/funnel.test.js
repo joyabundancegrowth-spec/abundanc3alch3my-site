@@ -844,3 +844,20 @@ async function sign(secret, payload, timestamp) {
   const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${timestamp}.${payload}`));
   return `t=${timestamp},v1=${[...new Uint8Array(mac)].map((byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 }
+
+test("Voice-note review promise is 48 hours everywhere, with no weekday wording", async () => {
+  for (const file of [["first-offer-kit", "index.html"], ["first-offer-kit", "thanks", "index.html"]]) {
+    const html = await readFile(join(root, ...file), "utf8");
+    const voiceText = html.replace(/<[^>]+>/g, " ");
+    assert.match(voiceText, /48 hours/);
+    assert.doesNotMatch(voiceText.replace(/Drafts arrive within five weekdays after we confirm the brief\./, ""), /three weekdays|3 weekdays|three-weekday/i);
+  }
+  const sales = (await readFile(join(root, "first-offer-kit", "index.html"), "utf8")).replace(/<[^>]+>/g, " ");
+  assert.match(sales, /do not reply within 48 hours of getting your offer, this review fee is refunded/);
+});
+
+test("Sales page keeps at most two images of Brandon in sunglasses", async () => {
+  const html = await readFile(join(root, "first-offer-kit", "index.html"), "utf8");
+  const glasses = [...html.matchAll(/<img[^>]*alt="[^"]*sunglasses[^"]*"/gi)];
+  assert.ok(glasses.length <= 2, `found ${glasses.length} sunglasses images`);
+});
