@@ -23,6 +23,7 @@
   },
   "solo": {
     "name": "First Offer Sprint Solo",
-    "role": "downsell"
+    "role": "downsell",
+    "displayCents": 6700
   }
 }

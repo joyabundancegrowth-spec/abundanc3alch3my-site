@@ -799,7 +799,7 @@ test("Solo is charged at the configured Stripe Price", async () => {
   const charge = stripe.state.calls.find((entry) => entry.fields?.metadata?.sku === "solo");
   assert.equal(charge.fields.amount, 6700);
   const catalog = JSON.parse(await readFile(join(root, "first-offer-kit", "catalog.json"), "utf8"));
-  assert.equal(catalog.solo.displayCents, undefined);
+  assert.equal(catalog.solo.displayCents, 6700);
 });
 
 test("Stripe 5xx and network failures are unknown outcomes, declines are not", async () => {
@@ -889,4 +889,13 @@ test("Sprint, Solo and thanks pages offer one-to-one WhatsApp support, with no g
   assert.match(upsell, /riff back and forth with him on WhatsApp/);
   const thanks = await readFile(join(root, "first-offer-kit", "thanks", "index.html"), "utf8");
   assert.match(thanks, /wa\.me\/14582816469\?text=Hi%20Brandon%2C%20I%20joined%20the%20First%20Offer%20Sprint/);
+});
+
+test("Locked preview config shows Solo at $67", async () => {
+  const env = testEnv();
+  const response = await handleRequest(new Request("https://example.com/api/first-offer-kit/config"), env, {});
+  const config = await response.json();
+  assert.equal(config.chargesEnabled, false);
+  assert.equal(config.items.solo.amount, 6700);
+  assert.equal(config.items.solo.source, "display");
 });
