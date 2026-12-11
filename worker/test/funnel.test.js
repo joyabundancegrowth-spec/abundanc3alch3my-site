@@ -899,3 +899,22 @@ test("Locked preview config shows Solo at $67", async () => {
   assert.equal(config.items.solo.amount, 6700);
   assert.equal(config.items.solo.source, "display");
 });
+
+test("Public pre-purchase pages do not show Brandon's WhatsApp number", async () => {
+  const number = /wa\.me|14582816469|458[\s.\-]*281[\s.\-]*6469|\(\s*458\s*\)\s*281|tel:/i;
+  for (const file of [["first-offer-kit", "index.html"], ["first-offer-kit", "upsell", "index.html"], ["first-offer-kit", "downsell", "index.html"], ["first-offer-kit", "sales.js"], ["first-offer-kit", "catalog.json"]]) {
+    const src = await readFile(join(root, ...file), "utf8");
+    assert.doesNotMatch(src, number, `${file.join("/")} shows the WhatsApp number before purchase`);
+  }
+  // The number stays on the post-purchase thanks page.
+  const thanks = await readFile(join(root, "first-offer-kit", "thanks", "index.html"), "utf8");
+  assert.match(thanks, /wa\.me\/14582816469/);
+});
+
+test("The sales page does not mention the Blueprint before the Blueprint add-on section", async () => {
+  const html = await readFile(join(root, "first-offer-kit", "index.html"), "utf8");
+  const bump = html.indexOf('<section class="bump-details"');
+  assert.ok(bump > 0, "Blueprint add-on section exists");
+  assert.doesNotMatch(html.slice(0, bump), /blueprint/i);
+  assert.match(html, /<h3>Give your AI some real context\.<\/h3><p>Answer the interview\. Correct the summary\. Save a profile you recognize\.<\/p>/);
+});
