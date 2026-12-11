@@ -57,3 +57,27 @@ body.fok-kit-brand .prompt{background:#fff;border:1px solid rgba(10,12,15,.12)}
 
 /* Downsell step numbers were 35% opacity (about 2.3:1 on Bone). Full Night keeps them readable. */
 body[data-fok-page] .paper .sequence-row .numeral{opacity:1;color:#0A0C0F}
+
+/* ---------- Thanks page: Thank You & Getting Started video slot and the two start steps (Dec 11, Skool Hobby launch) ---------- */
+/* Video slot: dark band between the hero and the Bone "What to do next" section. Charcoal frame, turquoise outline, pink play mark. */
+body[data-fok-page="thanks"] .fok-thanks-video{background:#0C0D10;color:#F4F0E8;padding:clamp(2rem,5vw,3.5rem) clamp(1.25rem,5vw,3rem);border-top:1px solid rgba(255,255,255,.08)}
+body[data-fok-page="thanks"] .fok-thanks-video .fok-offer{gap:.9rem}
+body[data-fok-page="thanks"] .fok-thanks-video .title{margin:0;color:#F4F0E8}
+body[data-fok-page="thanks"] .fok-video-frame{position:relative;width:100%;aspect-ratio:16/9;background:#111216;border:1px solid rgba(20,224,208,.45);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+body[data-fok-page="thanks"] .fok-video-frame iframe,body[data-fok-page="thanks"] .fok-video-frame video{position:absolute;inset:0;width:100%;height:100%;border:0}
+body[data-fok-page="thanks"] .fok-video-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;text-align:center;padding:1rem;background:radial-gradient(ellipse 60% 55% at 50% 45%,rgba(255,31,143,.07),rgba(255,31,143,0) 70%),#111216}
+body[data-fok-page="thanks"] .fok-video-play{width:clamp(52px,8vw,76px);aspect-ratio:1;border-radius:50%;background:#FF1F8F;box-shadow:0 0 0 6px rgba(255,31,143,.18);position:relative;margin-bottom:.4rem}
+body[data-fok-page="thanks"] .fok-video-play::after{content:"";position:absolute;left:54%;top:50%;transform:translate(-50%,-50%);border-style:solid;border-width:.55em 0 .55em .9em;border-color:transparent transparent transparent #0A0C0F;font-size:clamp(16px,2.4vw,24px)}
+body[data-fok-page="thanks"] .fok-video-label{margin:0;font-family:var(--kanit);font-weight:500;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(1rem,2.2vw,1.35rem);color:#F4F0E8}
+body[data-fok-page="thanks"] .fok-video-note{margin:0;font-family:var(--newsreader);font-size:1rem;color:#C4C0B8}
+
+/* Start steps on Bone: Step 1 Skool (pink primary button), Step 2 instant kit access (outlined Night button). */
+body[data-fok-page="thanks"] .fok-start-step{display:flex;flex-direction:column;gap:.6rem;padding:1rem 1.1rem;border:1px solid rgba(10,12,15,.14);border-radius:12px;background:#fff}
+body[data-fok-page="thanks"] #thanks-step-skool{border-left:4px solid #FF1F8F}
+body[data-fok-page="thanks"] #thanks-step-instant{border-left:4px solid #14E0D0}
+body[data-fok-page="thanks"] .fok-step-label{margin:0;font-family:var(--kanit);font-weight:500;text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;color:#E0157F}
+body[data-fok-page="thanks"] .fok-start-step h4{margin:0;font-family:var(--kanit);font-weight:500;font-size:1.15rem;line-height:1.3;color:#0A0C0F}
+body[data-fok-page="thanks"] .fok-start-step strong{color:#0A0C0F}
+body[data-fok-page="thanks"] .fok-start-step .btn{align-self:flex-start;white-space:normal;max-width:100%}
+body[data-fok-page="thanks"] .paper .btn-ghost-paper{color:#0A0C0F;border-color:#0A0C0F}
+body[data-fok-page="thanks"] .paper .btn-ghost-paper:hover{background:#0A0C0F;color:#F4F0E8}

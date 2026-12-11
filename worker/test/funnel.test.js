@@ -845,6 +845,26 @@ async function sign(secret, payload, timestamp) {
   return `t=${timestamp},v1=${[...new Uint8Array(mac)].map((byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 }
 
+test("The thanks page has the Thank You & Getting Started video slot, the Skool Step 1 and the instant kit Step 2", async () => {
+  const html = await readFile(join(root, "first-offer-kit", "thanks", "index.html"), "utf8");
+  const js = await readFile(join(root, "first-offer-kit", "kit.js"), "utf8");
+  // Video slot sits between the confirmation hero and "What to do next", labelled for the embed drop-in.
+  assert.match(html, /<!-- FOK_THANKS_VIDEO_EMBED/);
+  assert.match(html, /data-fok-video-slot="thanks-getting-started"/);
+  assert.ok(html.indexOf("FOK_THANKS_VIDEO_EMBED") > html.indexOf('id="thanks-status"'));
+  assert.ok(html.indexOf("FOK_THANKS_VIDEO_EMBED") < html.indexOf("What to do next"));
+  // Step 1: free Skool community, same checkout email, manual unlock. No automatic-unlock or Zapier claims.
+  assert.match(html, /<a class="btn btn-primary" id="skool-join-link" href="https:\/\/www\.skool\.com\/abundanc3alch3my-with-brandon-1175" target="_blank" rel="noopener noreferrer">/);
+  assert.match(html, /same email address you just checked out with/);
+  assert.match(html, /we’ll unlock <strong>The First Offer Kit<\/strong> module for your account in the Classroom/);
+  assert.doesNotMatch(html, /zapier|skool pro|unlock(s|ed)? automatically|automatically unlock/i);
+  assert.ok(html.indexOf('id="thanks-step-skool"') < html.indexOf('id="thanks-step-instant"'));
+  // Step 2: the existing kit link keeps its id, so kit.js still sets /first-offer-kit/kit/?token=<kit token>.
+  assert.match(html, /Don’t wait to start — open your full First Offer Kit right now and jump into Step 1 today\./);
+  assert.match(html, /<a class="btn btn-ghost-paper" id="kit-access-link">Open your First Offer Kit<\/a>/);
+  assert.match(js, /kitLink\.href = "\/first-offer-kit\/kit\/\?token=" \+ encodeURIComponent\(kitToken\)/);
+});
+
 test("Voice-note review promise is 48 hours everywhere, with no weekday wording", async () => {
   for (const file of [["first-offer-kit", "index.html"], ["first-offer-kit", "thanks", "index.html"]]) {
     const html = await readFile(join(root, ...file), "utf8");
