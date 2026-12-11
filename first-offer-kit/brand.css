@@ -1,5 +1,5 @@
-/* First Offer Kit: Armancio Dulce brand-colour variant.
-   Loaded only by /first-offer-kit/brand/ (body.fok-brand) on top of sales.css. The original page does not load this file.
+/* First Offer Kit: Armancio Dulce brand theme (the main sales page since Dec 11).
+   Loaded by /first-offer-kit/ (body.fok-brand) on top of sales.css.
    Source of the colours: the Armancio Dulce "Sunlit Contour Field" kit, branding/type-and-color.md (current for Abundance Alchemy since 2026-11-19).
      Hot pink #FF1F8F   Turquoise #14E0D0   Bone #F4F0E8   Night #0A0C0F
      Pink on light #E0157F   Turquoise on light #0DA89E   Chartreuse #C6F53A (one small chip only)
@@ -66,8 +66,8 @@ body.fok-brand .offer-card{border-color:var(--turq);box-shadow:0 0 0 4px #14e0d0
 body.fok-brand .offer-card-dark{border-color:var(--turq);box-shadow:none}
 body.fok-brand .included-sidebar{border-color:var(--turq);box-shadow:0 0 0 4px #14e0d033}
 body.fok-brand .cta-strip{border-color:var(--turq)}
-body.fok-brand .content-card{background:#0d1930;border-color:#14e0d080}
-body.fok-brand .extras-grid .content-card{background:#0d1930;border-color:#ff1f8f99}
+body.fok-brand .content-card{background:#14151B;border-color:#14e0d080}
+body.fok-brand .extras-grid .content-card{background:#14151B;border-color:#ff1f8f99}
 body.fok-brand .sidebar-card{background:transparent;border:0;border-bottom:1px solid #d4d7df}
 body.fok-brand .sidebar-card:last-child{border-bottom:0}
 body.fok-brand .example-conversation{border-color:#14e0d080}

@@ -928,23 +928,34 @@ test("The sales page does not name The Spinsterz or claim about forty AI agents"
   assert.match(html, /I’ve been an entrepreneur for about 25 years\. I built and grew a seven-figure e-commerce business and sold it\./);
 });
 
-test("The brand-colour sales page variant matches the original copy and only adds the brand stylesheet", async () => {
-  const original = await readFile(join(root, "first-offer-kit", "index.html"), "utf8");
-  const brand = await readFile(join(root, "first-offer-kit", "brand", "index.html"), "utf8");
-  const rebuilt = original
-    .replace('<body class="fok-sales" data-fok-page="sales">', '<body class="fok-sales fok-brand" data-fok-page="sales">')
-    .replace('<link rel="stylesheet" href="/first-offer-kit/sales.css">', '<link rel="stylesheet" href="/first-offer-kit/sales.css">\n<link rel="stylesheet" href="/first-offer-kit/brand.css">')
-    .replace('<meta name="theme-color" content="#080b1b">', '<meta name="theme-color" content="#0A0C0F">');
-  assert.equal(brand, rebuilt, "first-offer-kit/brand/index.html drifted from index.html; regenerate it");
-  assert.match(brand, /noindex,nofollow/);
-  assert.doesNotMatch(brand, /wa\.me|14582816469|458[\s.\-]*281[\s.\-]*6469|spinsterz|forty AI agents/i);
-  const css = await readFile(join(root, "first-offer-kit", "brand.css"), "utf8");
-  for (const hex of ["#FF1F8F", "#14E0D0", "#F4F0E8", "#0A0C0F", "#E0157F", "#0DA89E", "#C6F53A"]) assert.ok(css.includes(hex), `brand.css uses ${hex}`);
+test("The main sales page and every funnel page use the Armancio Dulce brand theme", async () => {
+  const { access } = await import("node:fs/promises");
+  const sales = await readFile(join(root, "first-offer-kit", "index.html"), "utf8");
+  assert.match(sales, /<body class="fok-sales fok-brand" data-fok-page="sales">/);
+  assert.match(sales, /<link rel="stylesheet" href="\/first-offer-kit\/brand\.css">/);
+  assert.match(sales, /<meta name="theme-color" content="#0A0C0F">/);
+  // The temporary /first-offer-kit/brand/ copy is gone; the main sales page is the only sales page.
+  await assert.rejects(access(join(root, "first-offer-kit", "brand", "index.html")));
+  for (const page of ["upsell", "downsell", "thanks"]) {
+    const html = await readFile(join(root, "first-offer-kit", page, "index.html"), "utf8");
+    assert.match(html, /<link rel="stylesheet" href="\/first-offer-kit\/funnel-brand\.css">/, `${page} loads the funnel brand stylesheet`);
+    assert.ok(html.indexOf("funnel-brand.css") > html.indexOf("kit.css"), `${page} loads the brand stylesheet after kit.css`);
+    assert.match(html, /<meta name="theme-color" content="#0A0C0F">/, `${page} theme colour is Night`);
+  }
+  const kit = await readFile(join(root, "first-offer-kit", "kit", "index.html"), "utf8");
+  assert.match(kit, /<body class="fok-kit-brand">/);
+  assert.match(kit, /funnel-brand\.css/);
+  const brandCss = await readFile(join(root, "first-offer-kit", "brand.css"), "utf8");
+  const funnelCss = await readFile(join(root, "first-offer-kit", "funnel-brand.css"), "utf8");
+  for (const hex of ["#FF1F8F", "#14E0D0", "#F4F0E8", "#0A0C0F", "#E0157F", "#0DA89E"]) {
+    assert.ok(brandCss.includes(hex), `brand.css uses ${hex}`);
+    assert.ok(funnelCss.includes(hex), `funnel-brand.css uses ${hex}`);
+  }
   // Buttons keep Night text on hot pink (white on #FF1F8F is only 3.6:1).
-  assert.match(css, /body\.fok-brand \.buy-button\{background:var\(--pink\);color:var\(--night\)/);
-  // The brand page's dark backgrounds are Night charcoal, not the navy-blue gradient.
-  assert.doesNotMatch(css, /#102b59|#0b0d16|#050711/i);
-  assert.match(css, /body\.fok-brand \.gradient-navy\{background-color:#0A0C0F/);
-  // The original sales page does not load the brand stylesheet.
-  assert.doesNotMatch(original, /brand\.css|fok-brand/);
+  assert.match(brandCss, /body\.fok-brand \.buy-button\{background:var\(--pink\);color:var\(--night\)/);
+  assert.match(funnelCss, /background-color:#FF1F8F;color:#0A0C0F/);
+  // The dark backgrounds are Night charcoal, not the navy-blue gradient.
+  for (const css of [brandCss, funnelCss]) assert.doesNotMatch(css, /#102b59|#0b0d16|#050711|#090c24|#0d1930/i);
+  assert.match(brandCss, /body\.fok-brand \.gradient-navy\{background-color:#0A0C0F/);
 });
+

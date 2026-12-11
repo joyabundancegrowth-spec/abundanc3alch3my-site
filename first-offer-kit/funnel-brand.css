@@ -1,0 +1,59 @@
+/* First Offer Kit funnel: Armancio Dulce brand theme for the upsell, downsell, thanks and kit pages (Dec 11).
+   Loaded after the page's own stylesheet. The shared site stylesheet (/assets/css/site.css) is not changed, so the rest of the site keeps its look.
+   Palette, same as brand.css on the sales page:
+     Night #0A0C0F   charcoal #111216   cards #14151B / #181A22   Bone #F4F0E8
+     Hot pink #FF1F8F (primary buttons, Night text)   Pink on light #E0157F   Turquoise #14E0D0 (eyebrows, links, hover, borders)
+   Backgrounds stay neutral and dark or Bone. Pink and turquoise are accents only. */
+
+/* ---------- Upsell, downsell, thanks (these pages use the shared site stylesheet) ---------- */
+body[data-fok-page]{--ground:#0A0C0F;--ground-lift:#111216;--ink:#F4F0E8;--ink-muted:#C4C0B8;--paper:#F4F0E8;--paper-ink:#0A0C0F;--paper-muted:rgba(10,12,15,.72);--paper-rule:rgba(10,12,15,.18);--dark-rule:rgba(255,255,255,.12);--magenta:#E0157F;background-color:#0A0C0F;color:#F4F0E8}
+body[data-fok-page] ::selection{background:#FF1F8F;color:#0A0C0F}
+
+/* Dark hero: Night base, a faint smoked-plum glow top right and a faint obsidian-teal glow bottom left (same as the sales page). */
+body[data-fok-page] .detail-hero{background-color:#0A0C0F;background-image:radial-gradient(ellipse 75% 55% at 92% 0%,rgba(255,31,143,.09),rgba(255,31,143,0) 62%),radial-gradient(ellipse 70% 55% at 4% 100%,rgba(20,224,208,.07),rgba(20,224,208,0) 62%),linear-gradient(180deg,#111216 0%,#0A0C0F 55%,#0C0D10 100%)}
+body[data-fok-page] .site-footer{background:#0A0C0F;border-top-color:rgba(255,255,255,.12)}
+
+/* Headings and wordmark: Bone instead of the steel grey-blue gradient. */
+body[data-fok-page] .steel,body[data-fok-page] .brand .wordmark{background-image:none;-webkit-text-fill-color:#F4F0E8;color:#F4F0E8}
+body[data-fok-page] .fok-kicker{color:#14E0D0}
+body[data-fok-page] .fok-note{color:#C4C0B8}
+body[data-fok-page] .paper .fok-note,body[data-fok-page] .paper .fok-kicker{color:rgba(10,12,15,.72)}
+body[data-fok-page] .site-footer .copy{color:#C4C0B8}
+body[data-fok-page] .site-footer .links a:hover,body[data-fok-page] .site-nav a:hover{color:#14E0D0;opacity:1}
+body[data-fok-page] .detail-price{color:#0A0C0F}
+body[data-fok-page] .fok-banner{border-color:rgba(20,224,208,.45);background:rgba(20,224,208,.06);color:#F4F0E8}
+body[data-fok-page] .nav-toggle{border-color:rgba(255,255,255,.35);color:#F4F0E8}
+
+/* Primary buttons: hot pink with Night text, turquoise on hover. */
+body[data-fok-page] .btn-primary,body[data-fok-page] .paper .btn-primary{background-image:none;background-color:#FF1F8F;color:#0A0C0F;box-shadow:0 4px 0 #E0157F;outline-color:#0A0C0F}
+body[data-fok-page] .btn-primary:hover,body[data-fok-page] .paper .btn-primary:hover{background-color:#14E0D0;color:#0A0C0F;box-shadow:0 4px 0 #0DA89E}
+body[data-fok-page] .btn-ghost{border-color:rgba(20,224,208,.6);color:#F4F0E8}
+body[data-fok-page] .btn-ghost:hover{background:rgba(20,224,208,.1);border-color:#14E0D0;color:#14E0D0}
+body[data-fok-page] :focus-visible{outline-color:#14E0D0}
+body[data-fok-page] .paper :focus-visible{outline-color:#0A0C0F}
+body[data-fok-page] .paper a:not(.btn){text-decoration-color:#E0157F}
+body[data-fok-page] .paper a:not(.btn):hover{color:#E0157F}
+body[data-fok-page] .fok-text-button:hover{color:#E0157F}
+body[data-fok-page] .fok-bump:has(input:checked){border-color:#E0157F;box-shadow:inset 0 0 0 1px #E0157F}
+body[data-fok-page] .fok-bump input,body[data-fok-page] .fok-consent input{accent-color:#E0157F}
+
+/* ---------- Kit access page ---------- */
+body.fok-kit-brand{background:#F4F0E8;color:#0A0C0F}
+body.fok-kit-brand a{color:#0A0C0F;text-decoration-color:#E0157F}
+body.fok-kit-brand a:hover{color:#E0157F}
+body.fok-kit-brand header{border-bottom-color:rgba(10,12,15,.18)}
+body.fok-kit-brand section{border-color:rgba(10,12,15,.18);border-top:3px solid #14E0D0}
+body.fok-kit-brand button{border-color:#0A0C0F;color:#0A0C0F}
+body.fok-kit-brand button:hover:not(:disabled){background:#14E0D0;border-color:#0A0C0F}
+body.fok-kit-brand button:focus-visible,body.fok-kit-brand a:focus-visible,body.fok-kit-brand textarea:focus-visible{outline-color:#0A0C0F}
+body.fok-kit-brand .video-slot{border-left-color:#E0157F;background:#fff}
+body.fok-kit-brand .finish-checklist input{accent-color:#E0157F}
+body.fok-kit-brand .prompt{background:#fff;border:1px solid rgba(10,12,15,.12)}
+
+/* Mobile: the long "Yes, add ..." button label used to run past the button edge (white-space: nowrap). Let it wrap. */
+@media (max-width: 640px) {
+  body[data-fok-page] .fok-actions .btn{white-space:normal;max-width:100%}
+}
+
+/* Downsell step numbers were 35% opacity (about 2.3:1 on Bone). Full Night keeps them readable. */
+body[data-fok-page] .paper .sequence-row .numeral{opacity:1;color:#0A0C0F}
