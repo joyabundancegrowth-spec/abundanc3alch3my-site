@@ -918,3 +918,12 @@ test("The sales page does not mention the Blueprint before the Blueprint add-on 
   assert.doesNotMatch(html.slice(0, bump), /blueprint/i);
   assert.match(html, /<h3>Give your AI some real context\.<\/h3><p>Answer the interview\. Correct the summary\. Save a profile you recognize\.<\/p>/);
 });
+
+test("The sales page does not name The Spinsterz or claim about forty AI agents", async () => {
+  for (const file of [["first-offer-kit", "index.html"], ["first-offer-kit", "upsell", "index.html"], ["first-offer-kit", "downsell", "index.html"], ["first-offer-kit", "thanks", "index.html"]]) {
+    const src = await readFile(join(root, ...file), "utf8");
+    assert.doesNotMatch(src, /spinsterz|forty AI agents|\b40 AI agents/i, `${file.join("/")} mentions The Spinsterz or forty AI agents`);
+  }
+  const html = await readFile(join(root, "first-offer-kit", "index.html"), "utf8");
+  assert.match(html, /I’ve been an entrepreneur for about 25 years\. I built and grew a seven-figure e-commerce business and sold it\./);
+});
