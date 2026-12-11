@@ -927,3 +927,20 @@ test("The sales page does not name The Spinsterz or claim about forty AI agents"
   const html = await readFile(join(root, "first-offer-kit", "index.html"), "utf8");
   assert.match(html, /I’ve been an entrepreneur for about 25 years\. I built and grew a seven-figure e-commerce business and sold it\./);
 });
+
+test("The brand-colour sales page variant matches the original copy and only adds the brand stylesheet", async () => {
+  const original = await readFile(join(root, "first-offer-kit", "index.html"), "utf8");
+  const brand = await readFile(join(root, "first-offer-kit", "brand", "index.html"), "utf8");
+  const rebuilt = original
+    .replace('<body class="fok-sales" data-fok-page="sales">', '<body class="fok-sales fok-brand" data-fok-page="sales">')
+    .replace('<link rel="stylesheet" href="/first-offer-kit/sales.css">', '<link rel="stylesheet" href="/first-offer-kit/sales.css">\n<link rel="stylesheet" href="/first-offer-kit/brand.css">');
+  assert.equal(brand, rebuilt, "first-offer-kit/brand/index.html drifted from index.html; regenerate it");
+  assert.match(brand, /noindex,nofollow/);
+  assert.doesNotMatch(brand, /wa\.me|14582816469|458[\s.\-]*281[\s.\-]*6469|spinsterz|forty AI agents/i);
+  const css = await readFile(join(root, "first-offer-kit", "brand.css"), "utf8");
+  for (const hex of ["#FF1F8F", "#14E0D0", "#F4F0E8", "#0A0C0F", "#E0157F", "#0DA89E", "#C6F53A"]) assert.ok(css.includes(hex), `brand.css uses ${hex}`);
+  // Buttons keep Night text on hot pink (white on #FF1F8F is only 3.6:1).
+  assert.match(css, /body\.fok-brand \.buy-button\{background:var\(--pink\);color:var\(--night\)/);
+  // The original sales page does not load the brand stylesheet.
+  assert.doesNotMatch(original, /brand\.css|fok-brand/);
+});
