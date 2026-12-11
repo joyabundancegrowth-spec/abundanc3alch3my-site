@@ -10,7 +10,10 @@
 body.fok-brand{--pink:#FF1F8F;--turq:#14E0D0;--bone:#F4F0E8;--night:#0A0C0F;--pink-l:#E0157F;--turq-l:#0DA89E;--chart:#C6F53A;--orange:#FF1F8F;--blue:#14E0D0}
 
 /* Neutral charcoal in place of the saturated blue in the hero and footer gradient (a neutral, not a brand colour). */
-body.fok-brand .gradient-navy{background:linear-gradient(90deg,#0A0C0F 0%,#1b2029 52%,#0A0C0F 100%)}
+/* Armancio Dulce dark background (Dec 11): replaces the blue gradient. Night base with a very faint smoked-plum glow
+   at the top right and a very faint obsidian-teal glow at the bottom left. The glows are soft radial fades of the brand
+   pink and turquoise at low opacity, not a blend between the two brand colours, and the background stays dark. */
+body.fok-brand .gradient-navy{background-color:#0A0C0F;background-image:radial-gradient(ellipse 75% 55% at 92% 0%,rgba(255,31,143,.09),rgba(255,31,143,0) 62%),radial-gradient(ellipse 70% 55% at 4% 100%,rgba(20,224,208,.07),rgba(20,224,208,0) 62%),linear-gradient(180deg,#111216 0%,#0A0C0F 55%,#0C0D10 100%)}
 
 /* Focus ring: turquoise on dark, Night on light surfaces. */
 body.fok-brand a:focus-visible,body.fok-brand button:focus-visible,body.fok-brand summary:focus-visible,body.fok-brand input:focus-visible{outline-color:var(--turq)}
@@ -108,3 +111,72 @@ body.fok-brand .fok-consent input,body.fok-brand .fok-bump input{accent-color:va
 body.fok-brand .fok-bump{background:#fff;border-color:var(--turq-l)}
 body.fok-brand .fok-bump:has(input:checked){background:var(--bone);border-color:var(--pink-l)}
 body.fok-brand .bump-eyebrow{color:#0a0c0fb8}
+
+/* Dark surfaces (Dec 11): the brand page drops the navy-blue backgrounds, cards and borders it inherited.
+   Sections use the Night charcoal above or flat Night-family charcoal. Cards are neutral obsidian/charcoal
+   (#14151B, #181A22, #1D1F28) with light neutral borders. Muted text on dark is warm neutral grey, never steel blue.
+   Light sections, white cards and the checkout dialog stay light. The original /first-offer-kit/ is not affected. */
+body.fok-brand{background:#0A0C0F;--ink:#F4F0E8;--muted:#C4C0B8;--ad-line:rgba(255,255,255,.12);--ad-line-strong:rgba(255,255,255,.2);--ad-card:#14151B;--ad-card-2:#181A22;--ad-card-3:#1D1F28;--ad-muted:#C4C0B8;--ad-soft:#B9B5AD}
+body.fok-brand .sales-header{background:#0A0C0F}
+body.fok-brand .method-section,body.fok-brand .cta-section,body.fok-brand .timeline-section,body.fok-brand .faq-section,body.fok-brand .guarantee-section{background-color:#0C0D10;background-image:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(255,255,255,.025),rgba(255,255,255,0) 70%)}
+body.fok-brand .proof-section,body.fok-brand .bump-details{background:#0A0C0F}
+body.fok-brand .timeline-section{border-block-color:var(--ad-line)}
+body.fok-brand .faq-section{border-top-color:var(--ad-line)}
+
+/* Dark cards and panels */
+body.fok-brand .offer-card-dark{background:var(--ad-card-2)}
+body.fok-brand .cta-strip{background:#0E0F13;border-color:var(--ad-line-strong)}
+body.fok-brand .choice-card{background:var(--ad-card-2);border-color:var(--ad-line)}
+body.fok-brand .content-card,body.fok-brand .extras-grid .content-card{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .extras-grid .content-card{border-color:rgba(255,31,143,.4)}
+body.fok-brand .sidebar-card{background:transparent}
+body.fok-brand .included-tag{background:rgba(255,255,255,.07)}
+body.fok-brand .sidebar-card .included-tag{background:#eef1f8}
+body.fok-brand .flow-stack>div,body.fok-brand .flow-stack>div:nth-of-type(2),body.fok-brand .flow-stack>div:nth-of-type(3){background:var(--ad-card)}
+body.fok-brand .contents-price{background:#0E0F13}
+body.fok-brand .faq-list details{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .faq-list summary::after{background:var(--ad-card-3)}
+body.fok-brand .faq-list details[open] summary::after{background:var(--turq);color:var(--night)}
+body.fok-brand .intro-prompt-list{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .intro-prompt-list>a{border-top-color:var(--ad-line)}
+body.fok-brand .example-conversation{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .output-grid article{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .prompt-detail{border-bottom-color:var(--ad-line)}
+body.fok-brand .prompt-cover{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .prompt-cover>div{background:var(--ad-card-2)}
+body.fok-brand .prompt-questions{background:var(--ad-card-2);border-color:var(--ad-line)}
+body.fok-brand .output-note{background:var(--ad-card-3)}
+body.fok-brand .prompt-detail .save-step{border-top-color:var(--ad-line)}
+body.fok-brand .client-testimonial{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .light-section .client-testimonial{background:#fff;border-color:#d9d6cf;box-shadow:0 16px 30px rgba(10,12,15,.08)}
+body.fok-brand .bump-detail-grid>article{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .access-detail{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .access-list article{border-top-color:var(--ad-line)}
+body.fok-brand .access-detail .access-readiness{border-top-color:var(--ad-line)}
+body.fok-brand .objection h3{border-color:var(--ad-line-strong)}
+body.fok-brand .guarantee-terms{border-color:var(--ad-line)}
+body.fok-brand .policy-preview{border-top-color:var(--ad-line)}
+body.fok-brand .trust-strip{background:#0E0F13;border-block-color:var(--ad-line)}
+body.fok-brand .product-scene img,body.fok-brand .product-scene.cover img{border-color:var(--ad-line-strong)}
+body.fok-brand #checkout-dialog::backdrop{background:rgba(10,12,15,.86)}
+body.fok-brand .comparison-card.build-way{background:linear-gradient(#1D1F28 35%,#1f4a2a)}
+
+/* Muted and secondary text on dark surfaces: warm neutral instead of steel blue */
+body.fok-brand .sales-header p span,body.fok-brand .step-badge span,body.fok-brand .strip-note,body.fok-brand .timeline-step p,body.fok-brand .choice-card p,body.fok-brand .content-card p,body.fok-brand .flow-stack span,body.fok-brand .contents-price p,body.fok-brand .contents-fine,body.fok-brand .faq-list details p,body.fok-brand .guarantee-terms,body.fok-brand .sales-footer,body.fok-brand .product-bundle figcaption,body.fok-brand .product-scene figcaption,body.fok-brand .real-scene figcaption,body.fok-brand .intro-prompt-list>p:last-child,body.fok-brand .output-grid p,body.fok-brand .prompt-detail .save-step,body.fok-brand .client-testimonial figcaption,body.fok-brand .bump-detail-grid>article>small,body.fok-brand .bump-independence,body.fok-brand .access-list p,body.fok-brand .access-detail .access-readiness,body.fok-brand .trust-strip p,body.fok-brand .offer-card-dark .card-foot,body.fok-brand .offer-card-dark .product-bundle figcaption,body.fok-brand .prompt-cover small,body.fok-brand .example-label,body.fok-brand .client-testimonial>small{color:var(--ad-muted)}
+body.fok-brand .offer-card-dark{color:#F4F0E8}
+body.fok-brand .client-testimonial{color:#F4F0E8}
+body.fok-brand .content-card{color:#F4F0E8}
+body.fok-brand .sidebar-card{color:#102544}
+body.fok-brand .sales-footer h2{color:#F4F0E8}
+body.fok-brand .light-section .real-scene figcaption,body.fok-brand .meaning-row.reverse>.product-scene figcaption{color:#4d4a45}
+body.fok-brand .light-section .client-testimonial{color:#102544}
+body.fok-brand .light-section .client-testimonial figcaption{color:#3f3d39}
+body.fok-brand .light-section .client-testimonial>small{color:#55524c}
+body.fok-brand .bump-detail-grid [data-compare]{color:var(--ad-soft)}
+body.fok-brand .comparison-card{box-shadow:0 25px 45px rgba(10,12,15,.2)}
+body.fok-brand .comparison-card>.small-label{color:#C4C0B8}
+/* The included sidebar is a white card: its text keeps the original dark colours. */
+body.fok-brand .included-sidebar .sidebar-card p{color:#4b5667}
+body.fok-brand .included-sidebar .sidebar-card .product-scene.cover figcaption{color:#62788b}
+body.fok-brand .included-sidebar .sidebar-card{color:#102544}
+body.fok-brand .offer-card:not(.offer-card-dark) .product-bundle figcaption{color:#657389}

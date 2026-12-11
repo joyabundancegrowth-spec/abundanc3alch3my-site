@@ -933,7 +933,8 @@ test("The brand-colour sales page variant matches the original copy and only add
   const brand = await readFile(join(root, "first-offer-kit", "brand", "index.html"), "utf8");
   const rebuilt = original
     .replace('<body class="fok-sales" data-fok-page="sales">', '<body class="fok-sales fok-brand" data-fok-page="sales">')
-    .replace('<link rel="stylesheet" href="/first-offer-kit/sales.css">', '<link rel="stylesheet" href="/first-offer-kit/sales.css">\n<link rel="stylesheet" href="/first-offer-kit/brand.css">');
+    .replace('<link rel="stylesheet" href="/first-offer-kit/sales.css">', '<link rel="stylesheet" href="/first-offer-kit/sales.css">\n<link rel="stylesheet" href="/first-offer-kit/brand.css">')
+    .replace('<meta name="theme-color" content="#080b1b">', '<meta name="theme-color" content="#0A0C0F">');
   assert.equal(brand, rebuilt, "first-offer-kit/brand/index.html drifted from index.html; regenerate it");
   assert.match(brand, /noindex,nofollow/);
   assert.doesNotMatch(brand, /wa\.me|14582816469|458[\s.\-]*281[\s.\-]*6469|spinsterz|forty AI agents/i);
@@ -941,6 +942,9 @@ test("The brand-colour sales page variant matches the original copy and only add
   for (const hex of ["#FF1F8F", "#14E0D0", "#F4F0E8", "#0A0C0F", "#E0157F", "#0DA89E", "#C6F53A"]) assert.ok(css.includes(hex), `brand.css uses ${hex}`);
   // Buttons keep Night text on hot pink (white on #FF1F8F is only 3.6:1).
   assert.match(css, /body\.fok-brand \.buy-button\{background:var\(--pink\);color:var\(--night\)/);
+  // The brand page's dark backgrounds are Night charcoal, not the navy-blue gradient.
+  assert.doesNotMatch(css, /#102b59|#0b0d16|#050711/i);
+  assert.match(css, /body\.fok-brand \.gradient-navy\{background-color:#0A0C0F/);
   // The original sales page does not load the brand stylesheet.
   assert.doesNotMatch(original, /brand\.css|fok-brand/);
 });
