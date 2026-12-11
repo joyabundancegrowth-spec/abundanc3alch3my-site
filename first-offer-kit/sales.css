@@ -539,3 +539,24 @@ figure{margin:0}
 .method-photo{max-width:360px;margin:10px 0 35px}
 .method-photo img{aspect-ratio:4/5;object-fit:cover}
 .footer-avatar{display:block;width:120px;height:120px;border-radius:50%;margin:0 auto 28px;border:3px solid var(--orange);object-fit:cover}
+
+/* Layout fix (Dec 10): the right-column cards (offer card, included sidebar) come first in the markup and float right on
+   desktop, so the story text runs beside them and then spreads across the full width below them.
+   Mobile (<=720px) keeps its old order with flex order. To go back to the old two-column grid, delete this block. */
+@media (min-width: 721px) {
+  .intro-grid, .story-grid { display: block; }
+  .intro-grid::after, .story-grid::after { content: ""; display: block; clear: both; }
+  .intro-story, .main-column { display: contents; }
+  .intro-offer, .included-sidebar, .secondary-offer { float: right; width: 360px; margin: 0 0 40px 70px; }
+}
+@media (max-width: 720px) {
+  .intro-grid, .story-grid { display: flex; flex-direction: column; }
+  .intro-story, .main-column { order: 1; }
+  .intro-offer, .included-sidebar, .secondary-offer { order: 2; }
+  /* On mobile the second offer banner is moved after the story text; keep it there, before the included sidebar. */
+  .story-grid > .cta-section { order: 1; }
+}
+@media (min-width: 721px) {
+  /* Keep the hero devices image in the left column beside the floated offer card instead of dropping below it. */
+  .intro-grid > .intro-story > figure.product-bundle { width: calc(100% - 430px); }
+}

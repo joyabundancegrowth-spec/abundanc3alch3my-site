@@ -11,7 +11,12 @@
 
   // The reference puts this banner before the stacked contents on mobile.
   function placeBanner() {
-    if (mobile.matches) contents.before(secondBanner);
+    // The included sidebar now comes before the story text in the markup, so put the banner after the story text (its old mobile spot).
+    var storyText = contents.parentElement && contents.parentElement.querySelector(".main-column");
+    if (mobile.matches) {
+      if (storyText) storyText.after(secondBanner);
+      else contents.before(secondBanner);
+    }
     else bannerHome.after(secondBanner);
   }
   placeBanner();
