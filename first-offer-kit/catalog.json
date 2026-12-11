@@ -1,0 +1,29 @@
+{
+  "kit": {
+    "name": "The First Offer Kit",
+    "role": "base",
+    "displayCents": 1700
+  },
+  "blueprint": {
+    "name": "Founder Advantage Blueprint",
+    "role": "bump",
+    "displayCents": 1900,
+    "compareCents": 2900
+  },
+  "voice": {
+    "name": "Voice-note review",
+    "role": "bump",
+    "displayCents": 2700
+  },
+  "sprint": {
+    "name": "First Offer Sprint",
+    "role": "upsell",
+    "displayCents": 19700,
+    "seatCap": 6
+  },
+  "solo": {
+    "name": "First Offer Sprint Solo",
+    "role": "downsell",
+    "displayCents": 6700
+  }
+}

@@ -1,0 +1,11 @@
+# Copy to .dev.vars. That file is gitignored. Use Stripe test keys only.
+STRIPE_SECRET_KEY=sk_test_replace_me
+STRIPE_WEBHOOK_SECRET=whsec_replace_me
+STRIPE_PUBLISHABLE_KEY=pk_test_replace_me
+STRIPE_PRICE_KIT=price_replace_me
+STRIPE_PRICE_BLUEPRINT=price_replace_me
+STRIPE_PRICE_VOICE=price_replace_me
+STRIPE_PRICE_SPRINT=price_replace_me
+STRIPE_PRICE_SOLO=price_replace_me
+# FUNNEL_ALLOWED_ORIGIN=https://brandonhuston.com
+# ALLOW_LIVE_CHARGES=true
