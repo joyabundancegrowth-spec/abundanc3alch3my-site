@@ -81,3 +81,12 @@ body[data-fok-page="thanks"] .fok-start-step strong{color:#0A0C0F}
 body[data-fok-page="thanks"] .fok-start-step .btn{align-self:flex-start;white-space:normal;max-width:100%}
 body[data-fok-page="thanks"] .paper .btn-ghost-paper{color:#0A0C0F;border-color:#0A0C0F}
 body[data-fok-page="thanks"] .paper .btn-ghost-paper:hover{background:#0A0C0F;color:#F4F0E8}
+
+/* ---------- Thanks page: vertical 9:16 Thank You & Getting Started video (Dec 11, Brandon recorded portrait) ---------- */
+body[data-fok-page="thanks"] .fok-thanks-video .fok-video-frame{width:100%;max-width:360px;margin:0 auto;aspect-ratio:9/16;border-radius:18px;border:1px solid rgba(20,224,208,.55);background:#0A0C0F}
+body[data-fok-page="thanks"] .fok-thanks-video .fok-video-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0A0C0F;display:block}
+body[data-fok-page="thanks"] .fok-thanks-video .fok-kicker,
+body[data-fok-page="thanks"] .fok-thanks-video .title{text-align:center}
+@media (max-width:480px){
+  body[data-fok-page="thanks"] .fok-thanks-video .fok-video-frame{max-width:min(100%,320px,calc((100svh - 7rem) * 9 / 16));border-radius:16px}
+}

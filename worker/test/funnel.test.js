@@ -853,6 +853,10 @@ test("The thanks page has the Thank You & Getting Started video slot, the Skool 
   assert.match(html, /data-fok-video-slot="thanks-getting-started"/);
   assert.ok(html.indexOf("FOK_THANKS_VIDEO_EMBED") > html.indexOf('id="thanks-status"'));
   assert.ok(html.indexOf("FOK_THANKS_VIDEO_EMBED") < html.indexOf("What to do next"));
+  // The live vertical video replaced the "Video coming soon" placeholder.
+  assert.doesNotMatch(html, /Video coming soon|fok-video-placeholder/);
+  assert.match(html, /<video controls playsinline preload="metadata" poster="\/first-offer-kit\/assets\/thanks-getting-started-poster\.jpg"/);
+  assert.match(html, /<source src="\/first-offer-kit\/assets\/thanks-getting-started\.mp4" type="video\/mp4">/);
   // Step 1: free Skool community, same checkout email, manual unlock. No automatic-unlock or Zapier claims.
   assert.match(html, /<a class="btn btn-primary" id="skool-join-link" href="https:\/\/www\.skool\.com\/abundanc3alch3my-with-brandon-1175" target="_blank" rel="noopener noreferrer">/);
   assert.match(html, /same email address you just checked out with/);
