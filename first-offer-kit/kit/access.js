@@ -184,7 +184,15 @@
     bumps.replaceChildren();
     document.getElementById("add-ons").hidden = data.bumps.length === 0;
     data.bumps.forEach(function (bump) {
-      section("bump-" + bump.kind, bump.title, bump.instructions, bumps);
+      var block = section("bump-" + bump.kind, bump.title, bump.instructions, bumps);
+      if (bump.kind === "blueprint") {
+        var link = document.createElement("a");
+        link.href = "https://reading.brandonhuston.com/kit-blueprint/begin?ref=" + encodeURIComponent(token);
+        link.textContent = "Open your Blueprint";
+        link.rel = "noreferrer";
+        link.referrerPolicy = "no-referrer";
+        block.append(link);
+      }
     });
     document.getElementById("voice-form").hidden = !data.bumps.some(function (bump) { return bump.kind === "voice"; });
   }

@@ -36,6 +36,58 @@ function get(env, suffix = "", token = env.token, headers = {}) {
   return handleRequest(new Request(`https://kit.test/api/first-offer-kit/kit${suffix}`, { headers: { Authorization: "Bearer " + token, ...headers } }), env);
 }
 
+function blueprintAccess(env, token = env.token, options = {}) {
+  return handleRequest(new Request("https://kit.test/api/first-offer-kit/blueprint-access" + (options.query || ""), {
+    method: options.method || "GET",
+    headers: token ? { Authorization: "Bearer " + token } : {},
+  }), env);
+}
+
+test("Blueprint entitlement is read-only, stub-independent and exposes only three safe facts", async () => {
+  const env = await fixture("succeeded", { blueprint: "succeeded" });
+  delete env.ALLOW_STUB_KIT;
+  const before = await env.store.getOrder(env.orderToken);
+  const response = await blueprintAccess(env);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await response.json(), { kit: "succeeded", blueprint: "succeeded", currency: "usd" });
+  assert.deepEqual(await env.store.getOrder(env.orderToken), before);
+});
+
+test("Blueprint entitlement accepts only Bearer kit tokens, never order tokens or query authentication", async () => {
+  const env = await fixture("succeeded", { blueprint: "succeeded" });
+  for (const token of [null, "bad", newToken(), env.orderToken]) {
+    assert.equal((await blueprintAccess(env, token)).status, 404);
+  }
+  assert.equal((await blueprintAccess(env, null, { query: "?token=" + env.token })).status, 404);
+  assert.equal((await blueprintAccess(env, env.token, { method: "POST" })).status, 405);
+});
+
+test("Blueprint entitlement reports absent/pending/refunded bumps without granting ownership", async () => {
+  for (const status of [null, "pending", "refunded", "failed"]) {
+    const paid = await fixture("succeeded", status ? { blueprint: "succeeded" } : {});
+    const order = await paid.store.getOrder(paid.orderToken);
+    if (status) order.lines.blueprint.status = status;
+    const env = { token: paid.token, store: { getOrderByKitToken: async () => order } };
+    assert.deepEqual(await (await blueprintAccess(env)).json(), {
+      kit: "succeeded", blueprint: status || "not_purchased", currency: "usd",
+    });
+  }
+});
+
+test("Blueprint entitlement rejects incomplete checkout and follows kit refund revocation", async () => {
+  for (const status of ["pending", "processing", "failed"]) {
+    const env = await fixture(status, { blueprint: "succeeded" });
+    const order = await env.store.getOrder(env.orderToken);
+    assert.equal((await blueprintAccess({ store: { getOrderByKitToken: async () => order } }, newToken())).status, 403);
+  }
+  const env = await fixture("succeeded", { blueprint: "succeeded" });
+  await env.store.updateOrder(env.orderToken, order => { order.lines.kit.status = "refunded"; return order; });
+  const response = await blueprintAccess(env);
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).code, "access_ended");
+});
+
 for (const suffix of ["", "/download", "/download?format=html"]) {
   test(`kit${suffix}: unknown token returns no content and no-store`, async () => {
     const env = await fixture();

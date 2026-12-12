@@ -18,6 +18,7 @@ After payment, the thanks page calls `POST /api/first-offer-kit/kit-access` with
 
 The resulting link is `/first-offer-kit/kit/?token=<kitToken>`. The reader uses only `Authorization: Bearer <kitToken>` for:
 
+- `GET /api/first-offer-kit/blueprint-access`: only `{kit, blueprint, currency}` entitlement facts. Uses the authoritative kit gate and works even when private kit content is not injected. Never exposes buyer information, prompts or order credentials. A Blueprint is eligible only when both statuses are `succeeded` and currency is `usd`.
 - `GET /api/first-offer-kit/kit`: prompts, templates, safe rendered tables, masked buyer email and purchased bump instructions.
 - `GET /api/first-offer-kit/kit/download`: exact Markdown attachment.
 - `GET /api/first-offer-kit/kit/download?format=html`: self-contained HTML attachment for Docs or printing.
@@ -34,14 +35,15 @@ The reader renders two template tables and provides rich HTML clipboard buttons.
 
 All video positions say "Video coming. The written steps are complete." The paid text points to the sales page for refund terms without claiming they have been finalized. `npm run launch-check` separately rejects draft/proposed/preview/internal TODO strings and WhatsApp placeholders in the entire served pack and paid bump instructions; it is not part of `npm test` and is not proof of overall launch readiness.
 
-Blueprint delivery is still by email: Brandon receives birth details, sends the six business questions, then opens the existing flow. The actual six questions were not found in this repo and were not invented. Keep `TODO(blueprint-handoff)` in source. No WhatsApp number was added; `TODO(whatsapp-number)` stays in code only.
+The $19 Blueprint bump defaults to the Kit Edition; the full Founder Advantage Blueprint is available on request. The thanks page and kit Add-ons section build `https://reading.brandonhuston.com/kit-blueprint/begin?ref=<kitToken>`. Never use the charge-capable order token. Do Step 1 first, then the Blueprint, then bring "How I work" notes into Step 2. Private bump instructions are maintained by Essence in the box-only module. No checkout email delivery is promised. No WhatsApp number was added; `TODO(whatsapp-number)` stays in code only.
 
 ## Manual lost-link recovery
 
 1. Ask the buyer to email `hello@brandonhuston.com` from the address used to pay. Do not send an access link to an unrelated address.
 2. In the correct Stripe account and mode, find the successful kit PaymentIntent using that email/customer. Read its `metadata.order_token`. This is lookup only: do not charge, refund or create a PaymentIntent as a recovery step. Verify the email and purchased kit against the matching order in the same environment.
 3. Call `POST /api/first-offer-kit/kit-access` with that original order token. It returns the existing `kitToken`, or issues/indexes one for a legacy paid order. Do not put the original order token in the recovery link or email.
-4. Send `/first-offer-kit/kit/?token=<kitToken>` to the verified purchase email using the normal manual mailbox. Tell the buyer to bookmark it and keep it private. Keep tokens out of support notes and logs. This runbook does not authorize the agent to send recovery email without a user request.
+4. For a paid Blueprint bump, also build `https://reading.brandonhuston.com/kit-blueprint/begin?ref=<kitToken>` using that same read-only token. Confirm ownership through the entitlement endpoint; never use an order token across hosts.
+5. Send `/first-offer-kit/kit/?token=<kitToken>` to the verified purchase email using the normal manual mailbox. Tell the buyer to bookmark it and keep it private. Keep tokens out of support notes and logs. This runbook does not authorize the agent to send recovery email without a user request.
 
 ## Refunds
 

@@ -68,6 +68,16 @@ async function route(request, url, env, deps) {
   const path = url.pathname.replace(/\/$/, "") || "/";
   if (request.method === "GET" && path === "/api/first-offer-kit/config") return getConfig(env, deps);
   const store = storeFor(env, deps);
+  if (path === "/api/first-offer-kit/blueprint-access") {
+    if (request.method !== "GET") throw new HttpError(405, "Method not allowed");
+    const order = await requireKitOrder(request, store || requireStore(env, deps));
+    // Read-only entitlement facts. Never return order credentials, buyer data or prompts.
+    return {
+      kit: order.lines.kit.status,
+      blueprint: order.lines?.blueprint?.status || "not_purchased",
+      currency: "usd",
+    };
+  }
   if (request.method === "POST" && path === "/api/first-offer-kit/kit-access") {
     const ledger = store || requireStore(env, deps);
     const { data } = await readJson(request);

@@ -354,6 +354,8 @@
       });
       var kitLink = document.getElementById("kit-access-link");
       if (kitLink) kitLink.href = "/first-offer-kit/kit/?token=" + encodeURIComponent(kitToken);
+      var blueprintLink = document.getElementById("blueprint-access-link");
+      if (blueprintLink) blueprintLink.href = "https://reading.brandonhuston.com/kit-blueprint/begin?ref=" + encodeURIComponent(kitToken);
       var form = document.getElementById("review-form");
       var kind = document.getElementById("review-kind");
       var hasVoice = order.owned.some(function (item) { return item.sku === "voice"; });
