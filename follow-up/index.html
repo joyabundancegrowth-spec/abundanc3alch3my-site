@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What happened to your last 10 applicants? | Brandon Huston</title>
+<meta name="description" content="Check the last 10 applications, see who needs a follow-up and find out how many extra sales calls would cover the cost of a build. Free. No sign-up.">
+<link rel="canonical" href="https://brandonhuston.com/follow-up/">
+<meta property="og:title" content="What happened to the last 10 people who applied?">
+<meta property="og:description" content="Pull up your calendar. Let's check the numbers before you spend another dollar on leads.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://brandonhuston.com/follow-up/brandon.webp">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="check.js"></script>
+</head>
+<body>
+<header class="wrap"><a class="brand" href="https://brandonhuston.com/">BRANDON<span>HUSTON</span></a>
+<nav><a href="#example">See the work</a><a href="#build">Pricing</a><a href="#review">Private review ↗</a></nav></header>
+<main>
+<section class="hero wrap">
+<div class="intro">
+<h1>What happened to the <em>last&nbsp;10</em> people who applied?</h1>
+<p>You run a coaching or consulting business. Somebody fills out your application, gets to your calendar and leaves. Who follows up?</p>
+<p>Pull up your last ten. See who needs a second look. Then see how many extra calls it would take to cover my fee.</p>
+<a class="button" href="#numbers">Check your numbers <span>↓</span></a>
+<small>Free. No email. Your numbers stay here unless you share them.</small>
+</div>
+<div class="paper" id="ten">
+<div class="spread"><b id="mode">Example · 10 people</b><button id="reset" class="text" type="button">Start with mine</button></div>
+<div id="dots" aria-hidden="true"></div>
+<p class="small">Count each person once. Mark closed files and opt-outs first.</p>
+<div id="stages"></div>
+<div class="tally" aria-live="polite" id="verdict"></div>
+<noscript>Turn on JavaScript to tally your ten and run the calculator. The sample and pricing below work without it.</noscript>
+</div>
+</section>
+<div class="band">
+<section id="numbers" class="wrap split">
+<div><h2>Would you hire me at <em>$5,000</em> a month?</h2>
+<p>Start with what you actually keep. If you sell a $12,000 program and collect $3,000 up front, don’t type in $12,000.</p>
+<p>Use a full month of qualified applicants who never booked or missed their call, still have permission for follow-up and have no next step. Leave out anyone already being helped.</p>
+<p class="small">Sequence Build covers one offer, one calendar and one HighLevel account. Three months at $5,000 a month. $15,000 total before any extra costs.</p>
+</div>
+<div class="calc">
+<div class="spread"><b id="calcMode">Example numbers</b><button class="text" type="button" id="defaults">Reset example</button></div>
+<label>Eligible people per month<input type="number" min="0" step="1" max="1000000" value="50" id="leads" inputmode="numeric"></label>
+<label>Cash you keep per sale ($)<input type="number" min="0" step="0.01" max="10000000" value="5000" id="keep" inputmode="decimal"></label>
+<small>Count cash through day 30 from the start of follow-up. Subtract refunds, commissions and all variable costs to serve that sale. Use the same window for your close rate.</small>
+<label>Held calls that become sales (%)<input type="number" min="0" max="100" step="0.01" value="20" id="rate" inputmode="decimal"></label>
+<label>Extra monthly costs ($)<input type="number" min="0" step="0.01" max="10000000" value="0" id="extra" inputmode="decimal"></label>
+<small>Include added tools and staff time. Spread any setup costs over three months.</small>
+<div id="result" role="status"></div>
+<details><summary>How I figured that out</summary><p>Divide the cost by what you keep on one sale. Round up to whole sales. Divide those sales by your close rate and round up again for calls. I run that math separately for one month and three. The call count assumes your past close rate holds. It can change. Counting only extra held calls matters. Some would have happened anyway.</p></details>
+<a class="button" href="#review">Get a private review <span>↗</span></a>
+</div>
+</section></div>
+<section class="wrap split" id="example">
+<div>
+<h2>Who calls them <em>tomorrow?</em></h2>
+<p>Try the sample. It has 23 people. Seven need somebody to take a look. Sixteen stay out of the follow-up list.</p>
+<p>One person shows up twice. One record says it’s okay to email. The other says they opted out. I keep both records out.</p>
+<a class="inline" href="sample.html">Open the full sample report ↗</a>
+<small>Fictional records. No customer data or sales claims.</small>
+</div>
+<div class="work">
+<div class="spread"><b>Sample files</b><span>Choose a record ↓</span></div>
+<div id="cases">
+<button type="button" data-case="0" aria-pressed="true">C-004 <strong>Missed the call</strong> ↗</button>
+<button type="button" data-case="1" aria-pressed="false">C-006 <strong>Never booked</strong> ↗</button>
+<button type="button" data-case="2" aria-pressed="false">C-001 <strong>Proposal sent</strong> ↗</button>
+<button type="button" data-case="3" aria-pressed="false">C-008 <strong>Opted out</strong> ↗</button>
+</div>
+<div id="case" aria-live="polite"></div>
+</div>
+</section>
+<section class="wrap split ruled" id="build">
+<div><h2>I’ll build it in <em>your account.</em></h2>
+<p>Sequence Build. $5,000 per month for three months. $15,000 total. Your team takes the calls. I build the follow-up, test it and show you what changed.</p>
+<p>I’ll tell you to pass if you can keep up with a short list and a calendar reminder. Do that first.</p></div>
+<div>
+<article><b>01 / First ten business days</b><p>We agree on what qualifies, check one month of applications and test the first workflow in HighLevel. I show you what happens when someone books, replies or opts out. You approve the messages before anything goes out.</p></article>
+<article><b>02 / Through month two</b><p>Your team gets an owner and a next step for missed calls and unbooked applications. We add a proposal check and compare the extra follow-up with the way you handle leads today.</p></article>
+<article><b>03 / Month three</b><p>We count calls that happened and cash that cleared. You get the workflows, a recording of how to run them and a decision on what to keep, change or shut off.</p></article>
+<details><summary>What happens if the build fails?</summary><p>We put the tests, the start date and the remedy in writing before you pay. Ask me for the scope by email. Nobody can promise you a close rate.</p></details>
+<details><summary>What’s outside the fee?</summary><p>Your software, sending costs, salespeople and ad spend. I don’t take over your sales calls. If the math depends on buying more traffic, I’d start somewhere else.</p></details>
+</div>
+</section>
+<section id="review" class="wrap split ruled">
+<figure><img src="brandon.webp" alt="Brandon Huston at a café with his laptop" width="720" height="900" loading="lazy"><figcaption>Brandon Huston · Guatemala</figcaption></figure>
+<div><h2>Send me <em>the counts.</em></h2>
+<p>I’m Brandon. I built The Spinsterz from the ground up, ran it for roughly eighteen years, grew it into a seven-figure business, and eventually sold it. I like sitting down with a founder and asking, “Okay, show me what happened here.”</p>
+<p>Tell me what you sell and who takes the calls. I’ll write back with the first thing I’d check, even if you can fix it yourself.</p>
+<p class="small">Free private review. Preview the draft below. Leave out names, email lists and CRM exports. You decide what to send. I use your email to reply to this request.</p>
+<div id="shareRow" hidden><label><input id="share" type="checkbox">I checked all four numbers. Include them in my draft.</label></div>
+<textarea id="draft" readonly aria-label="Email preview" rows="7"></textarea>
+<div class="actions"><a class="button" id="email" href="mailto:hello@brandonhuston.com?subject=Follow-up%20review">Open email draft <span>↗</span></a><button class="text" id="copy" type="button">Copy text</button></div>
+<small id="copyNote" role="status">Send to hello@brandonhuston.com from your email app.</small>
+<p>Prefer to talk? <a class="inline" href="https://cal.com/brandon-huston/fitcall20min">Book a fit call ↗</a><br>20 minutes. No pitch.</p></div>
+</section>
+</main>
+<footer class="wrap"><a href="https://brandonhuston.com/about/">About Brandon</a><a href="https://brandonhuston.com/build/">Sequence Build</a><a href="#ten">Back to the ten ↑</a></footer>
+</body>
+</html>
