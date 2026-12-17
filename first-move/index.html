@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Your First Move · Abundanc3 Alch3my</title>
 <meta name="description" content="Turn something people ask you for help with into a small business experiment. Leave with a usable draft and your next Skool lesson.">
-<link rel="stylesheet" href="/first-offer-kit/sales-fonts.css">
+<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://brandonhuston.com/first-offer-kit/sales-fonts.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a0c0f;color:#f4f0e8;font:17px/1.5 'DM Sans',sans-serif;--mint:#14e0d0;--pink:#ff1f8f}
 header,main{width:min(1080px,90%);margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding:26px 0;border-bottom:1px solid #333;font:bold 16px 'Plus Jakarta Sans',sans-serif}header span,b{color:var(--mint)}
@@ -26,17 +26,26 @@ article{background:#f4f0e8;color:#0a0c0f;border-radius:20px;padding:clamp(20px,3
 <input id="skill" required maxlength="100" placeholder="Planning trips on a budget"></label>
 <p class="hint">Stuck? Use something you recently figured out for yourself.</p>
 <label>What do you want to do in the next 30 days?
-<select id="goal" required><option value="">Pick one goal</option><option>Find a business idea</option><option>Test an idea I already have</option><option>Find my first customer</option><option>Improve sales in my business</option><option>Save time on a repeated task</option></select></label>
+<input id="goal" required maxlength="220" placeholder="Book my first paying travel client"></label>
 <label>What’s getting in your way?
-<select id="block" required><option value="">Choose the biggest obstacle</option><option>I don’t know where to start</option><option>I only have a few minutes</option><option>I’m nervous about asking people</option><option>I have too many ideas</option></select></label>
-<button class="primary">Show me my first move →</button>
-<small>This page doesn’t send your answers anywhere. You choose what to share. Leave out names and private details.</small>
+<input id="block" required maxlength="220" placeholder="I have 30 minutes a day and no budget"></label>
+<button class="primary">Create my AI worksheet →</button>
+<small>Your answers go to OpenAI to create your worksheet. Leave out names and private details. You choose what to post.</small>
+<p class="hint" style="margin:12px 0 0"><a href="./guided/">Use the guided version without AI ↗</a></p>
 </form>
+<section id="clarify" hidden>
+<h2>One quick question</h2>
+<form id="refine"><label><span id="question"></span><input id="clarification" maxlength="250" required></label>
+<button class="primary">Use my answer →</button></form>
+<button id="skip">Skip and see my plan</button>
+</section>
+<p id="busy" role="status" hidden>Building your worksheet and matching it to a lesson… This can take about 30 seconds.</p>
 <section id="plan" hidden>
+<a id="original" href="./guided/" target="_blank" rel="noopener" hidden>Use the original guided tool ↗</a>
 <h2 id="title"></h2><p id="why"></p><p id="tip"></p>
-<label id="task" for="draft"></label><textarea rows="5" id="draft" maxlength="700"></textarea>
+<label id="task" for="draft"></label><textarea rows="5" id="draft" maxlength="1100"></textarea>
 <div class="row"><button data-copy="draft">Copy draft</button><button id="back">Edit answers</button></div>
-<label style="margin-top:24px"><span id="ask"></span><input id="answer" maxlength="120" required></label>
+<label style="margin-top:24px"><span id="ask"></span><input id="answer" maxlength="300" required></label>
 <button id="finish" class="primary">Finish my first win →</button>
 </section>
 <section id="result" hidden>
@@ -49,7 +58,7 @@ article{background:#f4f0e8;color:#0a0c0f;border-radius:20px;padding:clamp(20px,3
 <p class="hint">Find one other introduction. If you’ve dealt with their problem, tell them what you tried.</p>
 </section>
 <section id="more" hidden>
-<h3>Your next lesson</h3><a id="lesson" class="primary next" target="_blank" rel="noopener"></a>
+<h3>Your next lesson</h3><p id="reason"></p><a id="lesson" class="primary next" target="_blank" rel="noopener"></a>
 <details><summary>Take this into your AI chat</summary><textarea id="prompt" rows="8"></textarea><button data-copy="prompt">Copy prompt</button></details>
 <button id="save">Save my plan (.txt)</button>
 </section>
@@ -58,57 +67,71 @@ article{background:#f4f0e8;color:#0a0c0f;border-radius:20px;padding:clamp(20px,3
 const $=id=>document.getElementById(id), group='https://www.skool.com/abundanc3alch3my-with-brandon-1175';
 document.querySelectorAll('.community').forEach(a=>{a.href=group+(a.closest('details')?(a.closest('details').querySelector('#intro')?'?c=70c56831dd8e4607a70c494987a74d9f':'?c=08f705ddb19047558ac7cf4c5204acee'):'');a.target='_blank';a.rel='noopener'});
 for(let i=0;i<23;i++)$('lines').insertAdjacentHTML('beforeend','<path opacity="'+(1-i*.035)+'" d="M0 '+(85+5*i)+' C120 '+(-50+9*i)+' 148 '+(238-5*i)+' 265 '+(94+3*i)+' S370 '+(130+i)+' 400 '+(45+6*i)+'"/>');
-const day='ecfa95ee?md=';
+
 let route,role,skill,goal,block;
 const value=id=>$(id).value.trim();
 function show(n){
+ $('clarify').hidden=true;
  ['start','plan','result'].forEach((id,i)=>$(id).hidden=i!==n);
  $('more').hidden=!n;
  $('step').textContent=['01 / GET STARTED','02 / TRY IT NOW','03 / FIRST WIN'][n];
  $('hero').innerHTML=['Your <em>first move.</em>','Make it <em>yours.</em>','You did <em>that.</em>'][n];
- $('deck').textContent=['Give me a couple of minutes. You’ll leave with something you can use today and the exact lesson to take next.',role+' · '+goal,'You came here to '+(goal||'').toLowerCase()+'. Here’s what you made.'][n];
+ $('deck').textContent=['Give me a couple of minutes. You’ll leave with something you can use today and the exact lesson to take next.',role+' · '+goal,'Here’s what you made.'][n];
  window.scrollTo(0,0);
 }
 function valid(id){
  const el=$(id);el.setCustomValidity(value(id)?'':'Add a few words here.');
  el.oninput=()=>el.setCustomValidity('');return el.reportValidity();
 }
-$('start').onsubmit=e=>{
- e.preventDefault();if(!valid('role')||!valid('skill'))return;
- role=value('role');skill=value('skill');goal=value('goal');block=value('block');
- const routes=[
- ['Turn one request into a service','Start with a small job you could do for one person. Think of the last person who asked about “'+skill+'”. What would they have liked to walk away with?',
- 'Edit this message to sound like you','You asked me about “'+skill+'”. What were you trying to get done that day? Where did you get stuck?',
- 'What could you make for them?','A one-page weekend itinerary','One thing I could offer','I drafted my first service idea','Find an idea in a customer’s own words',day+'4cfae3399f5e4abe913ac48be794fbef'],
- ['Find the risky guess','Before building anything around “'+skill+'”, find out what somebody already does when they get stuck. Their workaround can change your idea.',
- 'Make this interview opener yours','Can you walk me through the last time you needed help with “'+skill+'”? What did you try before asking for help?',
- 'What does your idea assume people want?','People want someone to plan the entire trip','My assumption to check','I wrote a test for my idea','Would your product have helped Maya?',day+'9659f6c6dcb24d998cce2a9356c7b6eb'],
- ['Start with a warm conversation','Think of someone who has asked you about “'+skill+'”. Learn what they still need before offering to do a paid job.',
- 'Edit this note for someone you know','Hey, last time we talked about “'+skill+'”, how did that turn out? Is there a part you’re still working on?',
- 'Who could you ask? Leave out their name.','A coworker planning a trip','First person to ask','I picked a potential customer and wrote my opener','Find people who can answer your question',day+'23cc68222be54cdfbea7c3c172c7da37'],
- ['Find where a sale stalled','Look at the last inquiry about “'+skill+'” that went quiet. Read the final exchange. Look for a question you left unanswered.',
- 'Draft a follow-up for an open conversation','You asked about “'+skill+'”. Is there anything you still need to know to decide? Happy to leave it here if your plans changed.',
- 'What will you check in your last few inquiries?','How often I gave a clear price','What I’ll check','I wrote a follow-up and chose a sales check','Compare two weeks of sales','19ffc33f?md=0ed56ff2c5944d909aa8c746073b89e6'],
- ['Write a checklist you can reuse','Start with the part of “'+skill+'” that you explain over and over. Try this checklist on an old example before using it with anyone else.',
- 'Replace the generic steps with your own','Task — '+skill+'\n1. Ask what the person needs and by when.\n2. Gather the details and draft the answer.\n3. Check the details before sharing.',
- 'What detail must you check every time?','Confirm travel dates against the request','Final check','I made my first reusable checklist','What skills are and what they do','ef72faad?md=8e3486c5f69d438ca7a1c283121888d8']
- ];
- route=routes[$('goal').selectedIndex-1];
- $('title').textContent=route[0];$('why').textContent=route[1];
- $('tip').textContent=['Start by reading the draft aloud. Change anything you’d never say.','Set a two-minute timer. Change one line and fill in the last box.','Practise privately. Save the draft today and decide later whether to share it.','Use the most recent request you remember. Save the others for later.'][$('block').selectedIndex-1];
- $('task').textContent=route[2];$('draft').value=route[3];$('ask').textContent=route[4];$('answer').placeholder=route[5];$('answer').value='';
- $('lesson').textContent=route[8]+' ↗';$('lesson').href=group+'/classroom/'+route[9];
+let pending;
+function display(plan){
+ $('original').hidden=!plan.offline;
+ route=[plan.title,plan.why,plan.resource,plan.draft,plan.ask,plan.example,'My next step',plan.win.replace(/[.]$/,''),plan.label,plan.path];
+ $('title').textContent=plan.title;$('why').textContent=plan.why;
+ $('tip').textContent=plan.action;$('task').textContent=plan.resource;
+ $('draft').value=plan.draft;$('ask').textContent=plan.ask;
+ $('answer').placeholder=plan.example;$('answer').value='';
+ $('reason').textContent=plan.reason;
+ $('lesson').textContent=plan.label+' ↗';$('lesson').href=group+'/classroom/'+plan.path;
  show(1);updatePrompt();
+}
+async function generate(refining){
+ $('start').hidden=true;$('clarify').hidden=true;$('busy').hidden=false;
+ window.scrollTo(0,0);
+ try{
+  const data={role,skill,goal,block};
+  if(refining)Object.assign(data,{question:pending.followUp,clarification:value('clarification')});
+  const res=await fetch('https://hello.brandonhuston.com/api/first-move',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(35000)});
+  if(!res.ok){
+    const failure=await res.json();
+    throw Error(failure.hint || (res.status===429?'The AI request limit has been reached.':''));
+  }
+  const plan=await res.json();
+  if(plan.followUp&&!refining){
+    pending=plan;$('question').textContent=plan.followUp;$('clarification').value='';
+    $('clarify').hidden=false;$('clarification').focus();
+  }else display(plan);
+ }catch(error){
+  if(refining)display({...pending,why:'Your update didn’t go through. Here’s the original suggestion. '+pending.why});
+  else display({offline:true,title:'Start with one real request',why:(error.message==='The AI request limit has been reached.'?error.message:'AI is unavailable right now.')+' Here’s a starter exercise you can use offline.',action:'Write down the last time someone needed help with “'+skill+'”. Separate what happened from what you’re guessing.',resource:'My first test',draft:'What I heard about '+skill+' — \nWhat I could try — \nWhat I still need to check — ',ask:'Who could help you check that assumption?',example:'A colleague who asked for help',win:'I started a note for my first test',label:'Find an idea in a customer’s own words',path:'ecfa95ee?md=4cfae3399f5e4abe913ac48be794fbef',reason:'See how to turn a request into a testable idea.'});
+ }finally{$('busy').hidden=true}
+}
+$('start').onsubmit=e=>{
+ e.preventDefault();if(!['role','skill','goal','block'].every(valid))return;
+ role=value('role');skill=value('skill');goal=value('goal');block=value('block');
+ generate(false);
 };
+$('skip').onclick=()=>display(pending);
+$('refine').onsubmit=e=>{e.preventDefault();if(valid('clarification'))generate(true)};
 function updatePrompt(){
- $('prompt').value=['My situation — '+role,'People ask me about — '+skill,'30-day goal — '+goal,'Obstacle — '+block,'My draft — '+value('draft'),route[6]+' — '+value('answer'),'Help me improve this draft for my goal. Ask one question about my situation first. Then suggest one edit and one test I can finish in 10 minutes. Keep my tone. Don’t invent customer details or results.'].join('\n');
+ $('prompt').value=['My situation — '+role,'People ask me about — '+skill,'30-day goal — '+goal,'Obstacle — '+block,'My draft — '+value('draft'),route[4]+' '+value('answer'),'Help me improve this draft for my goal. Ask one question about my situation first. Then suggest one edit and one test I can finish in 10 minutes. Keep my tone. Don’t invent customer details or results.'].join('\n');
 }
 $('draft').oninput=$('answer').oninput=updatePrompt;
 $('finish').onclick=()=>{
  if(!valid('draft')||!valid('answer'))return;
  $('won').textContent=route[7]+'.';
- $('finalText').textContent=value('draft')+'\n\n'+route[6]+' — '+value('answer');
- $('intro').value=['Hey everyone! '+role,'People ask me about “'+skill+'”.','My goal this month — '+goal+'.','What’s getting in my way — '+block+'.',route[7]+'. '+route[6]+' — '+value('answer'),'Has anyone tried something similar? What helped you?'].join('\n\n');
+ $('finalText').textContent=value('draft')+'\n\n'+route[4]+' '+value('answer');
+ $('intro').value=['Hey everyone! '+role,'People ask me about “'+skill+'”.','My goal this month — '+goal+'.',route[7]+'. '+route[4]+' '+value('answer'),'Has anyone tried something similar? What helped you?'].join('\n\n');
  $('wins').value=route[7]+'.\n\nI started with “'+skill+'”. Here’s what I put together.\n\n'+$('finalText').textContent+'\n\nWhat would you change first?';
  show(2);
 };
@@ -121,7 +144,7 @@ document.querySelectorAll('[data-copy]').forEach(btn=>btn.onclick=async()=>{
  clearTimeout(timer);timer=setTimeout(()=>$('status').textContent='',3000);
 });
 $('save').onclick=()=>{
- const file=[route[0],$('why').textContent,$('tip').textContent,value('draft'),route[6]+' — '+value('answer'),route[8],$('lesson').href,value('prompt')];
+ const file=[route[0],$('why').textContent,$('tip').textContent,value('draft'),route[4]+' '+value('answer'),route[8],$('reason').textContent,$('lesson').href,value('prompt')];
  if(!$('result').hidden)file.push(value('intro'),value('wins'));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([file.join('\n\n')],{type:'text/plain'}));a.download='My-first-move.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 };
