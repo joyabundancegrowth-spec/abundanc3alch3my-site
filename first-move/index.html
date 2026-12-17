@@ -30,7 +30,7 @@ article{background:#f4f0e8;color:#0a0c0f;border-radius:20px;padding:clamp(20px,3
 <label>What’s getting in your way?
 <select id="block" required><option value="">Choose the biggest obstacle</option><option>I don’t know where to start</option><option>I only have a few minutes</option><option>I’m nervous about asking people</option><option>I have too many ideas</option></select></label>
 <button class="primary">Show me my first move →</button>
-<small>Your answers stay in this tab. You choose what to share. Leave out names and private details.</small>
+<small>This page doesn’t send your answers anywhere. You choose what to share. Leave out names and private details.</small>
 </form>
 <section id="plan" hidden>
 <h2 id="title"></h2><p id="why"></p><p id="tip"></p>
@@ -44,8 +44,8 @@ article{background:#f4f0e8;color:#0a0c0f;border-radius:20px;padding:clamp(20px,3
 <div class="row"><button data-copy="finalText">Copy my work</button><button id="edit">Edit my work</button></div>
 <h3>Bring it to the community</h3>
 <p>Read your draft and make it yours. Copy it, open Skool and post in Introductions. Already introduced yourself? Share in Wins instead.</p>
-<details open><summary>My introduction</summary><textarea id="intro" rows="7"></textarea><div class="row"><button data-copy="intro">Copy introduction</button><a class="community">Open Skool ↗</a></div></details>
-<details><summary>My Wins post</summary><textarea id="wins" rows="6"></textarea><div class="row"><button data-copy="wins">Copy win</button><a class="community">Open Skool ↗</a></div></details>
+<details open><summary>My introduction</summary><textarea id="intro" rows="7"></textarea><div class="row"><button data-copy="intro">Copy introduction</button><a class="community">Open Introductions ↗</a></div></details>
+<details><summary>My Wins post</summary><textarea id="wins" rows="6"></textarea><div class="row"><button data-copy="wins">Copy win</button><a class="community">Open Wins ↗</a></div></details>
 <p class="hint">Find one other introduction. If you’ve dealt with their problem, tell them what you tried.</p>
 </section>
 <section id="more" hidden>
@@ -56,7 +56,7 @@ article{background:#f4f0e8;color:#0a0c0f;border-radius:20px;padding:clamp(20px,3
 </article></main><div role="status" id="status"></div>
 <script>
 const $=id=>document.getElementById(id), group='https://www.skool.com/abundanc3alch3my-with-brandon-1175';
-document.querySelectorAll('.community').forEach(a=>{a.href=group;a.target='_blank';a.rel='noopener'});
+document.querySelectorAll('.community').forEach(a=>{a.href=group+(a.closest('details')?(a.closest('details').querySelector('#intro')?'?c=70c56831dd8e4607a70c494987a74d9f':'?c=08f705ddb19047558ac7cf4c5204acee'):'');a.target='_blank';a.rel='noopener'});
 for(let i=0;i<23;i++)$('lines').insertAdjacentHTML('beforeend','<path opacity="'+(1-i*.035)+'" d="M0 '+(85+5*i)+' C120 '+(-50+9*i)+' 148 '+(238-5*i)+' 265 '+(94+3*i)+' S370 '+(130+i)+' 400 '+(45+6*i)+'"/>');
 const day='ecfa95ee?md=';
 let route,role,skill,goal,block;
