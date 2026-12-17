@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your First Move · Abundanc3 Alch3my</title>
+<meta name="description" content="Turn something people ask you for help with into a small business experiment. Leave with a usable draft and your next Skool lesson.">
+<link rel="stylesheet" href="/first-offer-kit/sales-fonts.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0c0f;color:#f4f0e8;font:17px/1.5 'DM Sans',sans-serif;--mint:#14e0d0;--pink:#ff1f8f}
+header,main{width:min(1080px,90%);margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding:26px 0;border-bottom:1px solid #333;font:bold 16px 'Plus Jakarta Sans',sans-serif}header span,b{color:var(--mint)}
+main{display:grid;grid-template-columns: .85fr 1.15fr;gap:7%;padding:6vh 0 80px}h1,h2,h3{font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-.045em;line-height:1.1;margin:0 0 20px}h1{font-size:clamp(50px,6.7vw,92px);margin:20px 0}em{color:var(--pink);font-style:normal}h2{font-size:32px}h3{font-size:23px;margin-top:30px}p{margin:0 0 18px}small,.hint{font-size:14px}aside p{font-size:20px;color:#d3d1ca}aside small{color:var(--mint);font-weight:bold;letter-spacing:.12em}
+article{background:#f4f0e8;color:#0a0c0f;border-radius:20px;padding:clamp(20px,3vw,38px);min-width:0;overflow-wrap:anywhere}label{display:block;font-weight:700;margin-bottom:18px}input,textarea,select{display:block;width:100%;background:#fffdf8;border:1px solid #aaa69c;padding:12px;color:inherit;font:400 16px/1.45 'DM Sans',sans-serif;margin-top:6px;border-radius:9px}textarea{resize:vertical}button,a{font:700 16px 'DM Sans',sans-serif;color:inherit;cursor:pointer;text-underline-offset:4px}button{background:transparent;border:1px solid;border-radius:10px;padding:13px 17px}.primary{display:block;text-align:center;width:100%;border:0;background:var(--pink);color:#0a0c0f;font-weight:700;padding:16px;text-decoration:none;border-radius:10px;margin:15px 0}.next{background:var(--mint)}button:hover,.primary:hover{box-shadow:0 3px 0 #0a0c0f;transform:translateY(-1px)}:focus-visible{outline:3px solid #1076b3;outline-offset:3px}summary{cursor:pointer;font-weight:bold}details{border-top:1px solid #b5b1ab;padding:18px 0}details textarea{margin:12px 0}.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}svg{width:100%;margin-top:15px}#status{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#0a0c0f;color:white;border-radius:10px;text-align:center}#status:not(:empty){padding:12px 18px;border:1px solid var(--mint)}
+@media(max-width:800px){main{display:block;padding-top:24px;max-width:570px}header{padding:16px 0}header,header a{font-size:14px}h1{font-size:clamp(34px,9vw,50px);margin:10px 0}aside p{font-size:17px}svg{display:none}h2{font-size:26px}}
+</style>
+<header><div>Abundanc3 <span>Alch3my</span></div><a class="community">Back to Skool ↗</a></header>
+<main>
+<aside><small id="step">01 / GET STARTED</small><h1 id="hero">Your <em>first move.</em></h1>
+<p id="deck">Give me a couple of minutes. You’ll leave with something you can use today and the exact lesson to take next.</p>
+<svg viewBox="0 0 400 198" aria-hidden="true"><g id="lines" fill="none" stroke="#14e0d0" stroke-width="1.3"></g><path fill="#ff1f8f" d="M326 3 Q328 42 366 44 Q328 46 326 85 Q324 46 286 44 Q324 42 326 3"/></svg>
+</aside>
+<article>
+<form id="start" autocomplete="off">
+<label>What do you do right now?
+<input id="role" required maxlength="90" placeholder="I work nights at a hotel"></label>
+<label>What do people ask you for help with?
+<input id="skill" required maxlength="100" placeholder="Planning trips on a budget"></label>
+<p class="hint">Stuck? Use something you recently figured out for yourself.</p>
+<label>What do you want to do in the next 30 days?
+<select id="goal" required><option value="">Pick one goal</option><option>Find a business idea</option><option>Test an idea I already have</option><option>Find my first customer</option><option>Improve sales in my business</option><option>Save time on a repeated task</option></select></label>
+<label>What’s getting in your way?
+<select id="block" required><option value="">Choose the biggest obstacle</option><option>I don’t know where to start</option><option>I only have a few minutes</option><option>I’m nervous about asking people</option><option>I have too many ideas</option></select></label>
+<button class="primary">Show me my first move →</button>
+<small>Your answers stay in this tab. You choose what to share. Leave out names and private details.</small>
+</form>
+<section id="plan" hidden>
+<h2 id="title"></h2><p id="why"></p><p id="tip"></p>
+<label id="task" for="draft"></label><textarea rows="5" id="draft" maxlength="700"></textarea>
+<div class="row"><button data-copy="draft">Copy draft</button><button id="back">Edit answers</button></div>
+<label style="margin-top:24px"><span id="ask"></span><input id="answer" maxlength="120" required></label>
+<button id="finish" class="primary">Finish my first win →</button>
+</section>
+<section id="result" hidden>
+<h2 id="won"></h2><p id="finalText" style="white-space:pre-wrap"></p>
+<div class="row"><button data-copy="finalText">Copy my work</button><button id="edit">Edit my work</button></div>
+<h3>Bring it to the community</h3>
+<p>Read your draft and make it yours. Copy it, open Skool and post in Introductions. Already introduced yourself? Share in Wins instead.</p>
+<details open><summary>My introduction</summary><textarea id="intro" rows="7"></textarea><div class="row"><button data-copy="intro">Copy introduction</button><a class="community">Open Skool ↗</a></div></details>
+<details><summary>My Wins post</summary><textarea id="wins" rows="6"></textarea><div class="row"><button data-copy="wins">Copy win</button><a class="community">Open Skool ↗</a></div></details>
+<p class="hint">Find one other introduction. If you’ve dealt with their problem, tell them what you tried.</p>
+</section>
+<section id="more" hidden>
+<h3>Your next lesson</h3><a id="lesson" class="primary next" target="_blank" rel="noopener"></a>
+<details><summary>Take this into your AI chat</summary><textarea id="prompt" rows="8"></textarea><button data-copy="prompt">Copy prompt</button></details>
+<button id="save">Save my plan (.txt)</button>
+</section>
+</article></main><div role="status" id="status"></div>
+<script>
+const $=id=>document.getElementById(id), group='https://www.skool.com/abundanc3alch3my-with-brandon-1175';
+document.querySelectorAll('.community').forEach(a=>{a.href=group;a.target='_blank';a.rel='noopener'});
+for(let i=0;i<23;i++)$('lines').insertAdjacentHTML('beforeend','<path opacity="'+(1-i*.035)+'" d="M0 '+(85+5*i)+' C120 '+(-50+9*i)+' 148 '+(238-5*i)+' 265 '+(94+3*i)+' S370 '+(130+i)+' 400 '+(45+6*i)+'"/>');
+const day='ecfa95ee?md=';
+let route,role,skill,goal,block;
+const value=id=>$(id).value.trim();
+function show(n){
+ ['start','plan','result'].forEach((id,i)=>$(id).hidden=i!==n);
+ $('more').hidden=!n;
+ $('step').textContent=['01 / GET STARTED','02 / TRY IT NOW','03 / FIRST WIN'][n];
+ $('hero').innerHTML=['Your <em>first move.</em>','Make it <em>yours.</em>','You did <em>that.</em>'][n];
+ $('deck').textContent=['Give me a couple of minutes. You’ll leave with something you can use today and the exact lesson to take next.',role+' · '+goal,'You came here to '+(goal||'').toLowerCase()+'. Here’s what you made.'][n];
+ window.scrollTo(0,0);
+}
+function valid(id){
+ const el=$(id);el.setCustomValidity(value(id)?'':'Add a few words here.');
+ el.oninput=()=>el.setCustomValidity('');return el.reportValidity();
+}
+$('start').onsubmit=e=>{
+ e.preventDefault();if(!valid('role')||!valid('skill'))return;
+ role=value('role');skill=value('skill');goal=value('goal');block=value('block');
+ const routes=[
+ ['Turn one request into a service','Start with a small job you could do for one person. Think of the last person who asked about “'+skill+'”. What would they have liked to walk away with?',
+ 'Edit this message to sound like you','You asked me about “'+skill+'”. What were you trying to get done that day? Where did you get stuck?',
+ 'What could you make for them?','A one-page weekend itinerary','One thing I could offer','I drafted my first service idea','Find an idea in a customer’s own words',day+'4cfae3399f5e4abe913ac48be794fbef'],
+ ['Find the risky guess','Before building anything around “'+skill+'”, find out what somebody already does when they get stuck. Their workaround can change your idea.',
+ 'Make this interview opener yours','Can you walk me through the last time you needed help with “'+skill+'”? What did you try before asking for help?',
+ 'What does your idea assume people want?','People want someone to plan the entire trip','My assumption to check','I wrote a test for my idea','Would your product have helped Maya?',day+'9659f6c6dcb24d998cce2a9356c7b6eb'],
+ ['Start with a warm conversation','Think of someone who has asked you about “'+skill+'”. Learn what they still need before offering to do a paid job.',
+ 'Edit this note for someone you know','Hey, last time we talked about “'+skill+'”, how did that turn out? Is there a part you’re still working on?',
+ 'Who could you ask? Leave out their name.','A coworker planning a trip','First person to ask','I picked a potential customer and wrote my opener','Find people who can answer your question',day+'23cc68222be54cdfbea7c3c172c7da37'],
+ ['Find where a sale stalled','Look at the last inquiry about “'+skill+'” that went quiet. Read the final exchange. Look for a question you left unanswered.',
+ 'Draft a follow-up for an open conversation','You asked about “'+skill+'”. Is there anything you still need to know to decide? Happy to leave it here if your plans changed.',
+ 'What will you check in your last few inquiries?','How often I gave a clear price','What I’ll check','I wrote a follow-up and chose a sales check','Compare two weeks of sales','19ffc33f?md=0ed56ff2c5944d909aa8c746073b89e6'],
+ ['Write a checklist you can reuse','Start with the part of “'+skill+'” that you explain over and over. Try this checklist on an old example before using it with anyone else.',
+ 'Replace the generic steps with your own','Task — '+skill+'\n1. Ask what the person needs and by when.\n2. Gather the details and draft the answer.\n3. Check the details before sharing.',
+ 'What detail must you check every time?','Confirm travel dates against the request','Final check','I made my first reusable checklist','What skills are and what they do','ef72faad?md=8e3486c5f69d438ca7a1c283121888d8']
+ ];
+ route=routes[$('goal').selectedIndex-1];
+ $('title').textContent=route[0];$('why').textContent=route[1];
+ $('tip').textContent=['Start by reading the draft aloud. Change anything you’d never say.','Set a two-minute timer. Change one line and fill in the last box.','Practise privately. Save the draft today and decide later whether to share it.','Use the most recent request you remember. Save the others for later.'][$('block').selectedIndex-1];
+ $('task').textContent=route[2];$('draft').value=route[3];$('ask').textContent=route[4];$('answer').placeholder=route[5];$('answer').value='';
+ $('lesson').textContent=route[8]+' ↗';$('lesson').href=group+'/classroom/'+route[9];
+ show(1);updatePrompt();
+};
+function updatePrompt(){
+ $('prompt').value=['My situation — '+role,'People ask me about — '+skill,'30-day goal — '+goal,'Obstacle — '+block,'My draft — '+value('draft'),route[6]+' — '+value('answer'),'Help me improve this draft for my goal. Ask one question about my situation first. Then suggest one edit and one test I can finish in 10 minutes. Keep my tone. Don’t invent customer details or results.'].join('\n');
+}
+$('draft').oninput=$('answer').oninput=updatePrompt;
+$('finish').onclick=()=>{
+ if(!valid('draft')||!valid('answer'))return;
+ $('won').textContent=route[7]+'.';
+ $('finalText').textContent=value('draft')+'\n\n'+route[6]+' — '+value('answer');
+ $('intro').value=['Hey everyone! '+role,'People ask me about “'+skill+'”.','My goal this month — '+goal+'.','What’s getting in my way — '+block+'.',route[7]+'. '+route[6]+' — '+value('answer'),'Has anyone tried something similar? What helped you?'].join('\n\n');
+ $('wins').value=route[7]+'.\n\nI started with “'+skill+'”. Here’s what I put together.\n\n'+$('finalText').textContent+'\n\nWhat would you change first?';
+ show(2);
+};
+$('back').onclick=()=>show(0);$('edit').onclick=()=>show(1);
+let timer;
+document.querySelectorAll('[data-copy]').forEach(btn=>btn.onclick=async()=>{
+ const el=$(btn.dataset.copy);
+ try{await navigator.clipboard.writeText(el.value??el.textContent);$('status').textContent='Copied. Ready to paste.'}
+ catch{if(el.select)el.select();else window.getSelection().selectAllChildren(el);$('status').textContent='Text selected. Choose Copy.'}
+ clearTimeout(timer);timer=setTimeout(()=>$('status').textContent='',3000);
+});
+$('save').onclick=()=>{
+ const file=[route[0],$('why').textContent,$('tip').textContent,value('draft'),route[6]+' — '+value('answer'),route[8],$('lesson').href,value('prompt')];
+ if(!$('result').hidden)file.push(value('intro'),value('wins'));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([file.join('\n\n')],{type:'text/plain'}));a.download='My-first-move.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+</script></html>
