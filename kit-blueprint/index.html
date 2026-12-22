@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Founder Advantage Blueprint — Brandon Huston</title>
+<meta name="description" content="A personal reading and five working rules to check as you build your first offer. $47.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0C0C0C">
+<link rel="icon" type="image/png" href="/logo-mark.png">
+<noscript><style>
+  /* The reveal animation starts every .rv block at opacity:0 and JS turns it on.
+     With JS off that is a page whose body copy is invisible. Show it outright. */
+  .rv{opacity:1 !important;transform:none !important;filter:none !important}
+  .draw *{stroke-dashoffset:0 !important;animation:none !important;opacity:1 !important}
+</style></noscript>
+<link rel="preload" href="/assets/fonts/kanit-normal-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader-normal-300-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<style>
+/* ── TOKENS ─────────────────────────────────────────────────────────────────
+   Palette and type are BRAND.md's, not this page's invention. Pine is the
+   structural accent (rules, labels, links, data series 1); Bronze is the action
+   accent (every CTA, data series 2). Never both loud on one element.
+   --data-a is a higher-chroma step of the same pine hue used ONLY inside charts:
+   brand Pine reads as gray at mark size (OKLCh chroma 0.051, under the 0.1
+   floor). The pair #00A98C / #B8823A passes all six palette checks against this
+   surface, worst CVD separation deltaE 10.5.                                    */
+:root{
+  --ob:#0C0C0C; --ob-2:#101114; --ob-3:#17181C; --ob-4:#1E2024;
+  --line:rgba(215,226,234,.14); --line-2:rgba(215,226,234,.28);
+  --bone:#D7E2EA; --bone-2:#D7E2EA; --bone-3:#8E9AA4;
+  --pine:#646973; --pine-lt:#BBCCD7; --pine-dk:#17181C;
+  --bronze:#BBCCD7; --bronze-lt:#FFFFFF;
+  --data-a:#BBCCD7; --data-b:#E04ED2;
+  --ink:#D7E2EA; --ink-muted:#8E9AA4; --paper:#FFFFFF; --paper-ink:#0C0C0C; --paper-rule:rgba(12,12,12,.15);
+  --magenta:#B600A8; --violet:#7621B0;
+  --radius:clamp(40px,5vw,60px); --radius-sm:clamp(20px,2.5vw,28px);
+  --pad-y:clamp(4rem,8vw,8rem); --pad-x:clamp(1.25rem,3vw,2.5rem);
+  --kanit:'Kanit',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --newsreader:'Newsreader',Georgia,'Times New Roman',serif;
+  --steel:linear-gradient(180deg,#646973 0%,#BBCCD7 100%);
+  --cta-gradient:linear-gradient(123deg,#18011F 7%,#B600A8 37%,#7621B0 72%,#BE4C00 100%);
+  --sheen:linear-gradient(158deg,#1E2024 0%,#0C0C0C 34%,#0C0C0C 66%,#191B1F 100%);
+  --r:var(--radius-sm); --r-sm:12px;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --shell:1240px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--ob);color:var(--bone);font-family:var(--kanit);
+     -webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* Browser surfaces we did not draw, themed from the palette. */
+::selection{background:var(--violet);color:#FFFFFF}
+:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px;border-radius:4px}
+*{scrollbar-color:var(--line-2) var(--ob)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--ob)}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px;border:3px solid var(--ob)}
+::-webkit-scrollbar-thumb:hover{background:#646973}
+a{color:#FFFFFF;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--bone)}
+img{max-width:100%;display:block}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+/* ── TYPE ────────────────────────────────────────────────────────────────── */
+h1,h2,h3,h4{font-family:var(--kanit);text-transform:uppercase;font-weight:900;
+            margin:0;color:var(--bone);text-wrap:balance}
+h1{font-size:clamp(1.9rem,5.2vw,4.5rem);line-height:.94;letter-spacing:-.03em;font-weight:900;
+   background-image:var(--steel);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h2{font-size:clamp(1.6rem,3.6vw,3rem);line-height:.96;letter-spacing:-.03em;font-weight:900}
+h3{font-size:clamp(1.05rem,1.7vw,1.45rem);line-height:1.15;letter-spacing:0;font-weight:500}
+h4{font-size:clamp(.75rem,1vw,.9rem);line-height:1.2;letter-spacing:.22em;color:var(--ink-muted);font-weight:500}
+p{margin:0 0 18px;font-family:var(--newsreader);font-size:clamp(1.05rem,1.4vw,1.2rem);line-height:1.68;color:var(--bone-2);max-width:62ch;text-wrap:pretty}
+p:last-child{margin-bottom:0}
+strong{color:#FFFFFF;font-weight:600}
+em{color:var(--bone);font-style:italic}
+.lede{font-size:clamp(1.15rem,1.8vw,1.4rem);line-height:1.6;color:var(--bone);max-width:56ch}
+.small{font-size:clamp(.9rem,1.1vw,1rem);line-height:1.6;color:var(--bone-3);max-width:60ch}
+.h2sub{margin-top:20px}
+
+/* ── SHELL ───────────────────────────────────────────────────────────────── */
+.wrap{max-width:var(--shell);margin:0 auto;padding:0 40px}
+.narrow{max-width:800px}
+section{padding:clamp(64px,8vw,104px) 0;position:relative}
+.band{background:var(--ob-2)}
+hr.rule{height:1px;background:var(--line);border:0;margin:0}
+
+/* ── BUTTONS ─────────────────────────────────────────────────────────────── */
+.btn{font-family:var(--kanit);font-weight:500;font-size:clamp(.75rem,1.1vw,1rem);letter-spacing:.12em;text-transform:uppercase;
+     padding:clamp(.85rem,1.15vw,1.05rem) clamp(1.6rem,2.6vw,2.4rem);border-radius:9999px;border:2px solid transparent;cursor:pointer;
+     display:inline-flex;align-items:center;gap:10px;white-space:nowrap;text-decoration:none;
+     transition:transform .18s var(--ease),background .18s,border-color .18s,box-shadow .18s}
+/* Offset plus soft blur, tinted to the button's own hue: a warm lift off the
+   ground, not a zero-offset halo. */
+.btn-primary{color:#FFFFFF;background-image:var(--cta-gradient);border-color:transparent;
+             box-shadow:0 4px 4px rgba(181,1,167,.25),inset 4px 4px 12px #7721B1;outline:2px solid #FFFFFF;outline-offset:-3px}
+.btn-primary:hover{color:#FFFFFF;transform:translateY(-2px)}
+.btn-primary:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+.btn-primary:active{transform:translateY(0) scale(.985)}
+.buy{display:flex;flex-wrap:wrap;align-items:center;gap:15px 22px;margin-top:38px}
+.buy .small{margin:0;max-width:30ch}
+
+/* ── MOTION ──────────────────────────────────────────────────────────────── */
+.rv{opacity:0;transform:translateY(20px);filter:blur(4px);
+    transition:opacity .8s var(--ease),transform .8s var(--ease),filter .8s var(--ease)}
+.rv.in{opacity:1;transform:none;filter:none}
+.rv[data-d="1"]{transition-delay:.08s} .rv[data-d="2"]{transition-delay:.16s}
+.rv[data-d="3"]{transition-delay:.24s} .rv[data-d="4"]{transition-delay:.32s}
+.rv[data-d="5"]{transition-delay:.40s} .rv[data-d="6"]{transition-delay:.48s}
+@media(prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none;filter:none;transition:none}
+  .draw *{stroke-dashoffset:0 !important;animation:none !important;opacity:1 !important}
+  .barfill{transform:none !important;transition:none !important}
+  .btn,.pract,.qcard,.anat-row{transition:none !important}
+}
+
+/* ── HERO ────────────────────────────────────────────────────────────────── */
+#hero{padding:clamp(46px,6vw,84px) 0 clamp(58px,6vw,88px);overflow:hidden}
+#hero::before{content:"";position:absolute;left:-20%;top:-25%;width:75%;height:110%;
+  pointer-events:none;background:radial-gradient(ellipse at 35% 42%,rgba(118,33,176,.22),transparent 62%)}
+.hero-grid{position:relative;max-width:1040px}
+#hero p.lede{margin:26px 0 0}
+.hero-purchase{margin-top:38px}
+.purchase-price{font-family:var(--kanit);font-size:clamp(2.4rem,5vw,4rem);font-weight:900;line-height:1;color:#FFFFFF;margin-bottom:18px}
+.trust-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:28px;max-width:960px}
+.trust-item{min-height:106px;padding:17px 14px;border:1px solid var(--line-2);border-radius:14px;background:rgba(23,24,28,.72);display:flex;flex-direction:column;gap:12px}
+.trust-item i{font-size:1.5rem;color:#FFFFFF}
+.trust-item span{font-family:var(--kanit);font-size:.76rem;font-weight:500;line-height:1.35;letter-spacing:.08em;text-transform:uppercase;color:var(--bone)}
+@media(max-width:760px){
+  .trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .trust-item:last-child{grid-column:1/-1}
+}
+
+/* ── FACT ROW — under the hero, never inside it ──────────────────────────── */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);
+       border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fact{padding:32px 30px 32px 0;border-right:1px solid var(--line)}
+.fact:last-child{border-right:0}
+.fact b{display:block;font-family:var(--kanit);font-size:clamp(27px,3.3vw,39px);
+        font-weight:600;color:var(--bone);line-height:1;margin-bottom:10px;letter-spacing:-.3px}
+.fact span{font-size:14px;line-height:1.5;color:var(--bone-3);display:block;max-width:23ch}
+@media(max-width:820px){
+  .facts{grid-template-columns:1fr 1fr}
+  .fact{padding:24px 22px 24px 0}
+  .fact:nth-child(2n){border-right:0}
+  .fact:nth-child(-n+2){border-bottom:1px solid var(--line)}
+}
+
+/* ── FULL-BLEED IMAGE SECTION ────────────────────────────────────────────── */
+.bleed{position:relative;padding:0;min-height:clamp(420px,58vw,620px);display:grid;
+       align-items:center;overflow:hidden;border-block:1px solid var(--line)}
+.bleed>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;
+           object-position:78% 50%}
+.bleed::after{content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(90deg,rgba(12,12,12,.97) 0%,rgba(12,12,12,.94) 40%,rgba(12,12,12,.34) 76%,rgba(12,12,12,.56) 100%)}
+/* The card frame is busy edge to edge, unlike the gears, so its copy needs a
+   near-solid ground rather than a wash. */
+#cards>img{object-position:100% 50%}
+#cards.bleed::after{background:linear-gradient(90deg,rgba(12,12,12,.99) 0%,rgba(12,12,12,.98) 42%,rgba(12,12,12,.62) 66%,rgba(12,12,12,.3) 100%)}
+.bleed .wrap{position:relative;z-index:2;padding-block:clamp(64px,8vw,96px)}
+.bleed .col{max-width:560px}
+@media(max-width:760px){
+  /* Stacked, the copy sits on the lower half and the picture keeps the upper
+     third clear enough to actually be seen. */
+  .bleed{align-items:end;min-height:clamp(500px,105vw,660px)}
+  .bleed::after{background:linear-gradient(180deg,rgba(12,12,12,.34) 0%,rgba(12,12,12,.62) 30%,rgba(12,12,12,.95) 56%,rgba(12,12,12,.98) 100%)}
+  #cards>img{object-position:62% 34%}
+  #cards.bleed::after{background:linear-gradient(180deg,rgba(12,12,12,.42) 0%,rgba(12,12,12,.7) 28%,rgba(12,12,12,.96) 54%,rgba(12,12,12,.99) 100%)}
+}
+
+/* ── SCROLL-SNAP QUESTION CARDS ──────────────────────────────────────────── */
+.snaprow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,340px);gap:18px;
+  overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 40px 22px;margin:0 -40px;
+  scrollbar-width:thin}
+.snaprow>*{scroll-snap-align:start}
+.qcard{background:var(--ob-3);border:1px solid var(--line);border-radius:var(--r);
+       padding:26px 24px 24px;transition:border-color .25s var(--ease),transform .25s var(--ease)}
+.qcard:hover{border-color:var(--line-2);transform:translateY(-3px)}
+.qcard .qi{color:var(--pine-lt);font-size:22px;line-height:1;display:block;margin-bottom:16px}
+.qcard p{font-size:15.5px;line-height:1.62;color:var(--bone-2);margin:0}
+.qcard b{color:var(--bone)}
+
+/* ── CHART FIGURES ───────────────────────────────────────────────────────── */
+figure{margin:0}
+.fig{background:var(--ob-3);border:1px solid var(--line);border-radius:var(--r);
+     padding:clamp(22px,3vw,34px)}
+.fig figcaption{font-size:13.5px;line-height:1.55;color:var(--bone-3);margin-top:18px;max-width:70ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:22px}
+.legend span{display:inline-flex;align-items:center;gap:9px;font-size:13.5px;color:var(--bone-2);
+             font-weight:500}
+.legend i{width:11px;height:11px;border-radius:3px;flex:none}
+.fig svg{width:100%;height:auto;display:block;overflow:visible}
+.fig svg text{font-family:var(--kanit)}
+
+/* ── TWO-COLUMN CONTRAST ─────────────────────────────────────────────────── */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,4vw,56px);align-items:start}
+@media(max-width:820px){.duo{grid-template-columns:1fr;gap:38px}}
+.tick{list-style:none;margin:0;padding:0}
+.tick li{position:relative;padding-left:30px;margin-bottom:15px;font-size:16.5px;line-height:1.62;
+         color:var(--bone-2)}
+.tick li:last-child{margin-bottom:0}
+.tick li i{position:absolute;left:0;top:2px;font-size:18px;line-height:1.2}
+.tick.no li i{color:#8E9AA4}
+.tick.yes li i{color:var(--pine-lt)}
+
+/* ── PLAIN FEATURE LIST WITH LEADING RULE ────────────────────────────────── */
+.stack{border-top:1px solid var(--line)}
+.stack .row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.55fr);
+            gap:clamp(18px,3vw,44px);padding:30px 0;border-bottom:1px solid var(--line)}
+.stack .row h3{color:var(--bone)}
+.stack .row p{margin:0;font-size:16.5px}
+@media(max-width:760px){.stack .row{grid-template-columns:1fr;gap:12px;padding:26px 0}}
+
+/* ── PAPER FIELD — the sample passage sits on a white sheet ─────────────── */
+.field{background:var(--paper);color:var(--paper-ink);position:relative;overflow:hidden}
+.field .wrap{position:relative}
+.field .pull{font-family:var(--newsreader);font-weight:400;font-style:italic;
+  font-size:clamp(1.25rem,2.4vw,1.9rem);line-height:1.42;color:var(--paper-ink);max-width:26ch;margin:0}
+.field .src{font-family:var(--kanit);font-size:clamp(.75rem,1vw,.9rem);letter-spacing:.22em;text-transform:uppercase;color:var(--paper-ink);
+            margin:0 0 22px;font-weight:500}
+.quotecard{background:rgba(12,12,12,.03);border:1px solid var(--paper-rule);
+           border-radius:var(--r);padding:clamp(24px,3.4vw,38px)}
+.quotecard p{color:var(--paper-ink);font-size:clamp(1.05rem,1.4vw,1.2rem);line-height:1.72}
+.quotecard p:first-child{margin-top:0}
+/* ── SIX QUESTIONS — numbered flow, the sequence carries information ─────── */
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+       border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.qg{background:var(--ob-3);padding:28px 26px 26px;display:flex;flex-direction:column;gap:12px}
+.qg .qn{font-family:var(--kanit);font-size:15px;font-weight:600;color:var(--bronze);
+        letter-spacing:1px}
+.qg .qq{font-size:16.5px;line-height:1.55;color:var(--bone);font-weight:500;margin:0;flex:1}
+@media(max-width:860px){.qgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.qgrid{grid-template-columns:1fr}}
+
+/* ── ANNOTATED INSTRUCTION CARD ──────────────────────────────────────────── */
+.anat{background:var(--ob-3);border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden}
+.anat-head{padding:clamp(22px,3vw,32px);border-bottom:1px solid var(--line);
+           background:linear-gradient(180deg,rgba(215,226,234,.06),transparent)}
+.anat-head .lbl{font-size:12.5px;letter-spacing:1.3px;text-transform:uppercase;
+                color:var(--bronze);font-weight:600;display:block;margin-bottom:12px}
+.anat-head p{font-size:clamp(18px,2.2vw,22px);line-height:1.45;color:var(--bone);
+             font-weight:500;margin:0;max-width:52ch}
+.anat-row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:clamp(14px,2.5vw,32px);
+          padding:22px clamp(22px,3vw,32px);border-bottom:1px solid var(--line);
+          transition:background .25s var(--ease)}
+.anat-row:last-child{border-bottom:0}
+.anat-row:hover{background:var(--ob-4)}
+.anat-row .k{display:flex;flex-direction:column;gap:6px}
+.anat-row .k b{font-family:var(--kanit);font-size:15px;font-weight:600;color:var(--bone);
+                letter-spacing:.6px;text-transform:uppercase}
+.anat-row .k span{font-size:12.5px;line-height:1.45;color:var(--pine-lt)}
+.anat-row p{margin:0;font-size:16px;line-height:1.68}
+@media(max-width:700px){.anat-row{grid-template-columns:1fr;gap:8px}}
+
+/* ── PRACTICES ───────────────────────────────────────────────────────────── */
+/* Content-height, not row-height: six practices of genuinely different length
+   should end where they end rather than pad out to the tallest one. */
+.practs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.pract{background:var(--ob-3);border:1px solid var(--line);border-radius:var(--r);
+       padding:26px 24px;transition:border-color .25s var(--ease),transform .25s var(--ease)}
+.pract:hover{border-color:#D7E2EA;transform:translateY(-3px)}
+.pract i{font-size:23px;color:var(--pine-lt);display:block;margin-bottom:15px}
+.pract h3{margin-bottom:9px;font-size:19px}
+.pract p{font-size:15.5px;line-height:1.6;margin:0;color:var(--bone-2)}
+@media(max-width:940px){.practs{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.practs{grid-template-columns:1fr}}
+
+/* ── PRODUCT SCREENSHOTS ─────────────────────────────────────────────────── */
+.shots{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,.72fr);gap:clamp(16px,2.4vw,26px);
+       align-items:end}
+.shot{border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;background:var(--ob-3);
+      box-shadow:0 40px 90px -55px rgba(0,0,0,.95)}
+.shot img{width:100%;height:auto}  /* height:auto is load-bearing: without it the
+   img height attribute (820/1180/1050) is honoured literally against a 100% width,
+   and every product screenshot renders squashed. */
+.shotcap{font-size:13px;color:var(--bone-3);margin:12px 2px 0;line-height:1.5}
+@media(max-width:860px){.shots{grid-template-columns:1fr}.shots>div:last-child{max-width:340px}}
+
+/* ── FAQ ACCORDION ───────────────────────────────────────────────────────── */
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(28px,4vw,56px);align-items:start}
+@media(max-width:860px){.faq{grid-template-columns:1fr}}
+details{border-bottom:1px solid var(--line)}
+details summary{cursor:pointer;list-style:none;padding:20px 34px 20px 0;position:relative;
+  font-family:var(--kanit);text-transform:uppercase;font-size:16.5px;font-weight:500;
+  letter-spacing:.4px;color:var(--bone);transition:color .2s}
+details summary::-webkit-details-marker{display:none}
+details summary:hover{color:#FFFFFF}
+details summary::after{content:"";position:absolute;right:6px;top:50%;width:11px;height:11px;
+  margin-top:-7px;border-right:1.5px solid var(--pine-lt);border-bottom:1.5px solid var(--pine-lt);
+  transform:rotate(45deg);transition:transform .28s var(--ease)}
+details[open] summary::after{transform:rotate(-135deg);margin-top:-2px}
+details .ans{padding:0 0 22px}
+details .ans p{font-size:16px;margin:0}
+
+/* ── CLOSE ───────────────────────────────────────────────────────────────── */
+#close{border-top:1px solid var(--line)}
+.closegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.86fr);
+           gap:clamp(30px,4.6vw,64px);align-items:center}
+@media(max-width:900px){.closegrid{grid-template-columns:1fr}}
+.deliver{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.deliver li{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;
+            border-bottom:1px solid var(--line);font-size:16px;line-height:1.62;color:var(--bone-2)}
+.deliver li i{color:#FFFFFF;font-size:18px;line-height:1.5}
+.deliver li b{color:var(--bone);font-weight:600}
+
+.legal{border-top:1px solid var(--line);padding:clamp(2rem,3vw,2.75rem) 0 0}
+.legal p{font-size:.95rem;color:var(--bone-3);margin:0 0 10px;max-width:80ch}
+.legal p:last-child{margin:0}
+.tracking-choices{appearance:none;border:0;background:none;padding:0;color:var(--bronze-lt);
+  font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tracking-choices:hover{color:var(--bone)}
+.tracking-consent{position:fixed;z-index:100;left:20px;right:20px;bottom:20px;
+  max-width:720px;margin:0 auto;padding:22px;border:1px solid var(--line-2);
+  border-radius:var(--r);background:var(--ob-3);box-shadow:0 22px 70px rgba(0,0,0,.48)}
+.tracking-consent[hidden]{display:none}
+.tracking-consent p{margin:0;font-size:14.5px;line-height:1.58;color:var(--bone-2);max-width:none}
+.tracking-consent a{white-space:nowrap}
+.tracking-consent .consent-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.tracking-consent .consent-choice{appearance:none;min-width:142px;padding:11px 16px;
+  border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--ob-2);
+  color:var(--bone);font:500 .8rem/1 var(--kanit);text-transform:uppercase;letter-spacing:.1em;cursor:pointer}
+.tracking-consent .consent-choice:hover{border-color:#FFFFFF}
+
+@media(max-width:560px){
+  .wrap{padding:0 22px}
+  .snaprow{padding:6px 22px 22px;margin:0 -22px}
+  p{font-size:16.5px}
+  /* Two buttons of different label length read as a mistake when they stack.
+     Full width makes the pair deliberate. */
+  .buy{gap:12px}
+  .buy .btn{width:100%;justify-content:center}
+  .buy .small{margin-top:4px}
+}
+
+/* ── NUMBERED DELIVERABLE STACK ──────────────────────────────────────────────
+   The one place on the page that enumerates everything included. The number is
+   a left column of the row, never a label line stacked above the heading. */
+.numstack{border-top:1px solid var(--line)}
+.numstack .nrow{display:grid;grid-template-columns:52px minmax(0,.85fr) minmax(0,1.25fr);
+  gap:clamp(14px,2.4vw,34px);padding:26px 0;border-bottom:1px solid var(--line);
+  align-items:start;transition:background .25s var(--ease)}
+.numstack .nrow:hover{background:var(--ob-3)}
+.numstack .nn{font-family:var(--kanit);font-size:19px;font-weight:600;color:var(--bronze);
+  line-height:1.25;letter-spacing:.5px}
+.numstack .nrow h3{font-size:19px;line-height:1.2}
+.numstack .nrow p{margin:0;font-size:16px;line-height:1.66}
+.numstack .nrow p.res{color:var(--bone);margin-top:9px;font-size:15.5px}
+.numstack .nrow p.res b{color:var(--pine-lt);font-weight:600}
+@media(max-width:820px){
+  .numstack .nrow{grid-template-columns:38px minmax(0,1fr);gap:10px 14px;padding:22px 0}
+  .numstack .nrow>div:last-child{grid-column:2}
+}
+
+/* ── PHASE TIMELINE ──────────────────────────────────────────────────────────
+   A rule down the left with a node per phase. The day range is a column, not a
+   heading pre-label, so the phase title still stands on its own. */
+.path{border-top:1px solid var(--line)}
+.phase{display:grid;grid-template-columns:132px minmax(0,1fr);gap:clamp(16px,2.8vw,36px);
+  padding:28px 0;border-bottom:1px solid var(--line);position:relative}
+.phase .day{font-family:var(--kanit);font-size:16px;font-weight:600;letter-spacing:.9px;
+  color:var(--pine-lt);text-transform:uppercase;padding-top:2px}
+.phase h3{margin-bottom:11px}
+.phase p{margin:0;font-size:16.5px;line-height:1.66}
+.phase.last .day{color:var(--bronze)}
+.phase.last{background:linear-gradient(90deg,rgba(215,226,234,.05),transparent 62%)}
+@media(max-width:700px){.phase{grid-template-columns:1fr;gap:8px;padding:24px 0}}
+
+/* ── NUMBERED HOW-IT-WORKS ───────────────────────────────────────────────── */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.step{background:var(--ob-3);padding:26px 24px;display:flex;flex-direction:column;gap:11px}
+.step .sn{font-family:var(--kanit);font-size:15px;font-weight:600;color:var(--bronze);
+  letter-spacing:1px}
+.step p{margin:0;font-size:15.5px;line-height:1.62}
+.step b{color:var(--bone)}
+@media(max-width:860px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+
+/* ── PLAIN CALLOUT PANEL ─────────────────────────────────────────────────── */
+.panel{border:1px solid var(--line-2);border-left:3px solid #FFFFFF;border-radius:var(--r-sm);
+  padding:clamp(22px,3vw,32px);background:var(--ob-3)}
+.panel p:last-child{margin-bottom:0}
+.panel .said{font-style:italic;color:var(--bone);font-size:17.5px;line-height:1.6}
+
+/* ── SHARED CHROME (mirrors /assets/css/site.css) ──────────────────────── */
+.site-header{position:relative;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:clamp(1rem,2vw,2rem);padding:clamp(1.25rem,2vw,1.75rem) var(--pad-x);font-family:var(--kanit)}
+.brand{display:flex;align-items:center;gap:.75rem;flex:none;text-decoration:none}
+.brand .wordmark{font-family:var(--kanit);font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:1;font-size:clamp(1.05rem,1.6vw,1.35rem);white-space:nowrap;background-image:var(--steel);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#BBCCD7}
+.site-footer .brand .wordmark{font-size:1.15rem}
+.brand img.mark{height:clamp(30px,3vw,40px);width:auto}
+.brand img.word{height:clamp(16px,1.6vw,22px);width:auto}
+.site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(1rem,2.2vw,2.25rem)}
+.site-nav a{color:var(--ink);font-weight:500;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(.75rem,1vw,.875rem);transition:opacity .2s ease;position:relative;text-decoration:none}
+.site-nav a:not(.btn):hover{opacity:.6;color:var(--ink)}
+.site-nav a[aria-current="page"]:not(.btn)::after{content:"";position:absolute;left:0;right:0;bottom:-.45em;height:2px;background:var(--magenta);border-radius:2px}
+.site-nav .btn{flex:none;font-size:clamp(.75rem,1vw,.875rem);padding:clamp(.6rem,.9vw,.8rem) clamp(1.25rem,2.2vw,2rem)}
+.nav-toggle{display:none;appearance:none;background:transparent;border:2px solid rgba(215,226,234,.55);color:var(--ink);border-radius:9999px;font-family:var(--kanit);font-weight:500;text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;padding:.6rem 1.1rem;cursor:pointer}
+@media (max-width:820px){
+  .site-header{flex-wrap:nowrap}
+  .nav-toggle{display:inline-block;position:relative;z-index:70}
+  .site-nav{position:fixed;inset:0;z-index:60;flex-direction:column;justify-content:center;align-items:flex-start;gap:1.5rem;padding:6rem var(--pad-x) 3rem;background:rgba(12,12,12,.97);backdrop-filter:blur(8px);transform:translateY(-8px);opacity:0;visibility:hidden;transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s}
+  .site-nav a{font-size:clamp(1.1rem,4vw,1.5rem)}
+  .site-nav .btn{font-size:1rem;padding:.9rem 2rem;margin-top:.5rem}
+  body.nav-open .site-nav{opacity:1;transform:none;visibility:visible;transition:opacity .25s ease,transform .25s ease}
+  body.nav-open{overflow:hidden}
+}
+.sheet{position:relative;border-top-left-radius:var(--radius);border-top-right-radius:var(--radius);margin-top:calc(var(--radius) * -1);padding-top:calc(var(--pad-y) + var(--radius) * .35)}
+.sheet--dark{background-color:var(--ob);background-image:linear-gradient(180deg,#17181C 0%,#0C0C0C 22%);color:var(--ink);box-shadow:0 -24px 60px rgba(0,0,0,.65),inset 0 1px 0 rgba(215,226,234,.14)}
+.sheet--paper,.paper{background:var(--paper);color:var(--paper-ink)}
+.sheet--paper{box-shadow:0 -18px 50px rgba(0,0,0,.5)}
+section.sheet{border-top:0}
+.z1{z-index:2}.z2{z-index:3}.z3{z-index:4}.z4{z-index:5}.z5{z-index:6}.z6{z-index:7}.z7{z-index:8}.z8{z-index:9}
+.paper h1,.paper h2,.paper h3,.paper p,.paper strong,.paper em,.paper .lede,.paper li{color:var(--paper-ink)}
+.paper h4,.paper .small{color:rgba(12,12,12,.7)}
+.paper a{color:var(--paper-ink)}
+.paper .tick li{color:var(--paper-ink)}
+.paper .tick.yes li i{color:var(--paper-ink)}
+.paper .tick.no li i{color:rgba(12,12,12,.5)}
+.paper .panel{background:rgba(12,12,12,.03);border-color:var(--paper-rule);border-left-color:var(--paper-ink)}
+.paper .panel .said{color:var(--paper-ink)}
+.paper .btn-primary{color:#FFFFFF}
+.paper .buy .small{color:rgba(12,12,12,.7)}
+.paper hr.rule{background:var(--paper-rule)}
+.paper ::selection{background:var(--paper-ink);color:#FFFFFF}
+.site-footer{position:relative;z-index:10;border-top:1px solid var(--line);padding:clamp(3rem,5vw,4.5rem) var(--pad-x);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:clamp(1.5rem,3vw,3rem);font-family:var(--kanit);background:var(--ob)}
+.site-footer .col{display:flex;flex-direction:column;gap:1rem;max-width:34rem}
+.site-footer .brand img.mark{height:34px}
+.site-footer .brand img.word{height:18px}
+.site-footer .tagline{margin:0;font-family:var(--newsreader);color:var(--ink);font-size:clamp(.95rem,1.3vw,1.1rem);line-height:1.6;text-wrap:pretty}
+.site-footer .links{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem}
+.site-footer .links a{color:var(--ink);font-weight:500;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(.75rem,1vw,.875rem);text-decoration:none}
+.site-footer .links a:hover{opacity:.6}
+.site-footer .copy{color:var(--ink-muted);font-weight:400;letter-spacing:.08em;font-size:clamp(.8rem,1vw,.9rem)}
+.btn-cta{color:#FFFFFF;background-image:var(--cta-gradient);border-color:transparent;box-shadow:0 4px 4px rgba(181,1,167,.25),inset 4px 4px 12px #7721B1;outline:2px solid #FFFFFF;outline-offset:-3px}
+.btn-cta:hover{color:#FFFFFF;transform:translateY(-1px)}
+.paper .btn-cta{color:#FFFFFF}
+.jumpbar{position:sticky;top:0;z-index:40;background:rgba(12,12,12,.88);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-block:1px solid var(--line)}
+.jumpbar .wrap{display:flex;flex-wrap:wrap;gap:clamp(.75rem,2vw,2rem);padding-block:.8rem}
+.jumpbar a{font-family:var(--kanit);font-weight:500;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(.7rem,.9vw,.8rem);color:var(--ink-muted);text-decoration:none;transition:color .2s}
+.jumpbar a:hover{color:#FFFFFF}
+.site-nav a.btn-primary{color:#FFFFFF}
+.site-nav a.btn-primary:hover{color:#FFFFFF}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="Brandon Huston home"><span class="wordmark">Brandon Huston</span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav class="site-nav" id="site-nav" aria-label="Site">
+    <a href="/sequence/">The Sequence</a>
+    <a href="/#ways-to-work">Work with me</a>
+    <a href="/#proof">Results</a>
+    <a href="/about/">About</a>
+    <a class="btn btn-primary" href="https://buy.stripe.com/00wdR95T6e4JfEW33gcQU0C">Get the Blueprint</a>
+  </nav>
+</header>
+
+<nav class="jumpbar" aria-label="On this page">
+  <div class="wrap">
+    <a href="#arrives">What arrives</a>
+    <a href="#sample">A sample rule</a>
+    <a href="#how">How it works</a>
+    <a href="#faq">Questions</a>
+  </div>
+</nav>
+
+<main>
+<section id="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1 class="rv" data-d="1">Build your first offer around how you actually work.</h1>
+      <p class="lede rv" data-d="2">The Founder Advantage Blueprint is a personal reading about how you work, make decisions, and follow through. It gives you four short sections and five working rules to check against your own experience. Take the rules you keep into the next thing you build.</p>
+      <div class="hero-purchase rv" data-d="3">
+        <div class="purchase-price">$47</div>
+        <a class="btn btn-primary" href="https://buy.stripe.com/00wdR95T6e4JfEW33gcQU0C">
+          <i class="ph ph-arrow-right" aria-hidden="true"></i>Get the Founder Advantage Blueprint
+        </a>
+        <div class="trust-grid" aria-label="What you get">
+          <div class="trust-item"><i class="ph ph-pen-nib" aria-hidden="true"></i><span>Written for you</span></div>
+          <div class="trust-item"><i class="ph ph-file-text" aria-hidden="true"></i><span>Works at the idea stage</span></div>
+          <div class="trust-item"><i class="ph ph-list-checks" aria-hidden="true"></i><span>Keep, edit, or drop each rule</span></div>
+          <div class="trust-item"><i class="ph ph-download-simple" aria-hidden="true"></i><span>Copy or download your rules</span></div>
+          <div class="trust-item"><i class="ph ph-lock-key" aria-hidden="true"></i><span>Private return link</span></div>
+        </div>
+        <p class="small" style="margin-top:18px">After checkout, enter your birth details. If you have an idea in mind, tell the Blueprint what you want to make and how much time you have.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="facts rv">
+    <div class="fact"><b class="num">1</b><span>reading written from your birth details and the context you choose to share.</span></div>
+    <div class="fact"><b class="num">4</b><span>short sections about your work, decisions, offer formats, and friction.</span></div>
+    <div class="fact"><b class="num">5</b><span>working rules you can keep, edit, or drop.</span></div>
+    <div class="fact"><b class="num">1</b><span>“How I work” note containing the rules you choose to keep.</span></div>
+  </div>
+</div>
+
+<section class="bleed" id="collision">
+  <img src="/operator-profile/img/collision.webp" srcset="/operator-profile/img/collision-sm.webp 900w, /operator-profile/img/collision.webp 1600w"
+       sizes="100vw" alt="Two machined gears on a dark work surface" width="1600" height="900" loading="lazy">
+  <div class="wrap">
+    <div class="col">
+      <h2 class="rv">When useful advice keeps falling apart in your week, the missing piece may be fit.</h2>
+      <p class="lede h2sub rv" data-d="1">You can work hard and still feel the business pushing against you.</p>
+      <p class="rv" data-d="2">A schedule can look sensible and still ask for a pace you cannot hold. A decision can look clear on paper and still refuse to close. So before you promise a client a standing call every Friday, look at the last four Fridays you actually had.</p>
+      <p class="rv" data-d="2">The Blueprint gives you a place to start. Pick one rule. Hold it against a real week. Keep the part you can use.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet sheet--paper paper z1" id="level">
+  <div class="wrap">
+    <div class="narrow">
+      <h2 class="rv">What you can test when the model fits</h2>
+      <p class="lede h2sub rv" data-d="1">Start with a decision you already have to make.</p>
+    </div>
+    <div class="duo rv" data-d="2" style="margin-top:38px">
+      <ul class="tick yes">
+        <li><i class="ph ph-timer" aria-hidden="true"></i>Set aside time to make a decision before you agree to a deadline in a chat.</li>
+        <li><i class="ph ph-target" aria-hidden="true"></i>Put one work block on a day you can defend. See if it survives the week.</li>
+      </ul>
+      <ul class="tick yes">
+        <li><i class="ph ph-package" aria-hidden="true"></i>Compare a live session with a fixed-scope service using the hours you have.</li>
+        <li><i class="ph ph-handshake" aria-hidden="true"></i>Ask a buyer what they need. Let their answer shape what you offer.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="arrives" class="band sheet sheet--dark z2">
+  <div class="wrap">
+    <div class="narrow">
+      <h2 class="rv">What actually arrives</h2>
+      <p class="lede h2sub rv" data-d="1">The reading describes how you tend to work. The rules give you something to try the next time you have to make a call.</p>
+    </div>
+    <div class="duo" style="margin-top:44px">
+      <div class="fig rv">
+        <h3>Four short sections</h3>
+        <ul class="deliver">
+          <li><i class="ph ph-lightning" aria-hidden="true"></i><span><b>Your work and energy.</b> Look at the conditions that help you do good work and what tends to wear you out.</span></li>
+          <li><i class="ph ph-signpost" aria-hidden="true"></i><span><b>How you decide and when to commit.</b> Notice what you need before you give someone a yes.</span></li>
+          <li><i class="ph ph-package" aria-hidden="true"></i><span><b>Kinds of work that fit how you work.</b> Consider how different ways of delivering an offer would feel across a real week.</span></li>
+          <li><i class="ph ph-compass" aria-hidden="true"></i><span><b>What to watch for.</b> Spot a pattern early enough to change what you do next.</span></li>
+        </ul>
+      </div>
+      <div class="fig rv" data-d="1">
+        <h3>Five rules to check</h3>
+        <p>Read each rule and think of a time you tried the kind of work it describes. You can keep the rule as written, edit it in your own words, or drop it.</p>
+        <p>Save your choices. The Blueprint puts the rules you kept or edited in a note called <b>How I work</b>. Copy it into a planning document or download it as text.</p>
+        <p>If you’re working through the First Offer Kit, take the note into Step 2.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet sheet--paper paper z3" id="sample">
+  <div class="wrap">
+    <div class="narrow">
+      <h2 class="rv">What one rule can look like</h2>
+      <p class="lede h2sub rv" data-d="1">Say you’re deciding whether to offer weekly live calls or a written review.</p>
+      <div class="quotecard rv" data-d="2" style="margin-top:32px">
+        <p><b>Example working rule</b></p>
+        <p>I do better when I get to read the details before I respond. For my first written review, I’ll ask the client for one document and give myself a day to read it.</p>
+      </div>
+      <p class="rv" style="margin-top:30px">Think of the last time someone asked for feedback while you were on a call. Did you do your best thinking in the moment or after you saw the work? Use your answer to edit the rule.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet sheet--dark z4" id="method">
+  <div class="wrap">
+    <div class="narrow">
+      <h2 class="rv">How the profile is actually built</h2>
+      <p class="lede h2sub rv" data-d="1">The Blueprint uses your birth details and the context you choose to give it.</p>
+      <p class="rv">The reading draws from Western astrology, Vedic astrology, Human Design, and the I Ching. Human Design and the I Ching read the same underlying gate wheel. The Blueprint brings recurring themes into plain language so you can check them against a decision or a week you remember.</p>
+      <p class="rv">Treat each suggestion as something to try. When your own experience or what buyers tell you points another way, use that evidence.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet sheet--dark z6" id="how">
+  <div class="wrap">
+    <div class="narrow">
+      <h2 class="rv">How it works, start to finish</h2>
+      <p class="lede h2sub rv" data-d="1">Check out, tell the Blueprint what it should fit, and save the rules that hold up.</p>
+    </div>
+    <div class="steps rv" data-d="1" style="margin-top:38px">
+      <div class="step"><span class="sn">STEP 01</span><p><b>Pay $47.</b> Stripe opens the Blueprint intake after checkout.</p></div>
+      <div class="step"><span class="sn">STEP 02</span><p><b>Enter your birth date and birthplace.</b> Give the time you know, a range, or select Unknown.</p></div>
+      <div class="step"><span class="sn">STEP 03</span><p><b>Add context if you have it.</b> Share what you can already do, your ideas, your limits, or the work you want to do.</p></div>
+      <div class="step"><span class="sn">STEP 04</span><p><b>Open your reading when it’s ready.</b> Save the private link to return to it.</p></div>
+      <div class="step"><span class="sn">STEP 05</span><p><b>Check your five rules.</b> Keep, edit, or drop each one based on what’s happened in your own work.</p></div>
+      <div class="step"><span class="sn">STEP 06</span><p><b>Copy or download How I work.</b> Use it when you decide what to build or take it into Step 2 of the First Offer Kit.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="maker" class="band sheet sheet--paper paper z7">
+  <div class="wrap narrow">
+    <h2 class="rv">Who made this</h2>
+    <p class="rv" data-d="1">I’m Brandon Huston. I built The Spinsterz from the ground up, ran it for roughly eighteen years, and sold it.</p>
+    <p class="rv" data-d="1">One of the first questions I ask founders is “What is it that you actually want?” The next question gets more specific. What would the work have to look like on a Tuesday for you to want to keep doing it?</p>
+    <p class="rv" data-d="1">That’s where I’d start with this Blueprint. Read the rules with one week of your calendar open.</p>
+  </div>
+</section>
+
+<section class="sheet sheet--dark z8" id="faq">
+  <div class="wrap">
+    <h2 class="rv">Questions people actually ask</h2>
+    <div class="faq rv" data-d="1" style="margin-top:34px">
+      <div>
+        <details><summary>What does $47 include?</summary><div class="ans"><p>A private reading with four sections, five working rules you can edit, and a copyable or downloadable How I work note.</p></div></details>
+        <details><summary>Can I use this before I have a business?</summary><div class="ans"><p>Yes. Tell the Blueprint what you can already do and what kind of work you’re considering. It can write a reading at the idea stage.</p></div></details>
+        <details><summary>What if I don't know my birth time?</summary><div class="ans"><p>Choose a time range if you know one, or select Unknown. The reading uses the signals that hold across the time window.</p></div></details>
+      </div>
+      <div>
+        <details><summary>Do I need the First Offer Kit?</summary><div class="ans"><p>You can buy and use the Blueprint on its own. If you already have the First Offer Kit, bring your How I work note into Step 2.</p></div></details>
+        <details><summary>Does it pick my offer for me?</summary><div class="ans"><p>The Blueprint helps you compare how different kinds of work might fit your week. Use conversations and real orders to find out whether people want the offer.</p></div></details>
+        <details><summary>Is this a subscription?</summary><div class="ans"><p>A single $47 purchase covers your reading and editable rules.</p></div></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="close">
+  <div class="wrap closegrid">
+    <div>
+      <h2 class="rv">Start with one rule you can use this week.</h2>
+      <p class="h2sub rv" data-d="1">Open your calendar. Pick the next decision you need to make about how you’ll work or what you’ll deliver. Read the Blueprint with that decision in mind.</p>
+      <div class="buy rv" data-d="2">
+        <a class="btn btn-primary" href="https://buy.stripe.com/00wdR95T6e4JfEW33gcQU0C">
+          <i class="ph ph-arrow-right" aria-hidden="true"></i>Get the Founder Advantage Blueprint
+        </a>
+        <p class="small">$47. Checkout takes you to the Blueprint intake.</p>
+      </div>
+    </div>
+    <div class="rv" data-d="2">
+      <h3 style="margin-bottom:18px">What arrives</h3>
+      <ul class="deliver">
+        <li><i class="ph ph-file-text" aria-hidden="true"></i><span><b>A four-section reading</b> about how you work and decide.</span></li>
+        <li><i class="ph ph-list-checks" aria-hidden="true"></i><span><b>Five working rules</b> you can keep, edit, or drop.</span></li>
+        <li><i class="ph ph-download-simple" aria-hidden="true"></i><span><b>Your How I work note</b> with the rules you choose.</span></li>
+        <li><i class="ph ph-lock-key" aria-hidden="true"></i><span><b>A private link</b> to reopen your reading.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="col">
+    <a class="brand" href="/" aria-label="Brandon Huston home"><span class="wordmark">Brandon Huston</span></a>
+    <p class="tagline">Foundations first. Ads come last.</p>
+  </div>
+  <div class="links"><a href="/about/">About</a><a href="/sequence/">The Sequence</a><a href="/tools/">Tools</a><span class="copy">© 2026 Brandon Huston</span></div>
+</footer>
+
+<script>
+/* Scroll reveal. IntersectionObserver, not a scroll listener: one callback per
+   threshold crossing instead of one per frame, and it unobserves on first entry
+   so nothing keeps running after the page has been read. Reduced motion skips
+   the whole thing and the CSS shows every element outright. */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var items = document.querySelectorAll('.rv');
+  if (reduce || !('IntersectionObserver' in window)) {
+    for (var i = 0; i < items.length; i++) items[i].classList.add('in');
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  items.forEach(function (el) { io.observe(el); });
+})();
+
+</script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>
