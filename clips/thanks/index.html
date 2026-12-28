@@ -1,46 +1,45 @@
-<!DOCTYPE html>
-<html lang="en" class="no-js">
+<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thanks — Now Send Your Video</title>
-<meta name="description" content="Payment received. Email a share link to your video and your captioned clips arrive in 3 days or less.">
-<link rel="canonical" href="https://brandonhuston.com/clips/thanks/">
-<meta name="theme-color" content="#0C0C0C">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send your recording | Brandon Huston</title>
 <meta name="robots" content="noindex">
-<link rel="icon" type="image/png" href="/logo-mark.png">
-<link rel="preload" href="/assets/fonts/kanit-normal-900-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/newsreader-normal-300-600-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/fonts.css">
-<link rel="stylesheet" href="/assets/css/site.css?v=20260912-7">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="How to send your recording after buying captioned clips from Brandon Huston.">
+<link rel="canonical" href="https://brandonhuston.com/clips/thanks/">
+<link rel="icon" href="/logo-mark.png">
+<link rel="stylesheet" href="/content/page.css?v=coach2">
 <style>
-  .send-steps{list-style:none;margin:clamp(1.5rem,3vw,2.25rem) auto;padding:0;max-width:40rem;text-align:left;border-top:1px solid var(--dark-rule)}
-  .send-steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:baseline;padding:1rem 0;border-bottom:1px solid var(--dark-rule);font-family:var(--newsreader);font-size:1.08rem;line-height:1.5;color:var(--ink)}
-  .send-steps strong{font-family:var(--kanit);font-weight:500;letter-spacing:.08em;font-size:.8rem;color:#FFFFFF}
-  .send-steps a{border-bottom:1px solid currentColor}
+main{max-width:740px;width:89%;margin:clamp(32px,6vw,80px) auto}
+h1{font-size:clamp(40px,6.5vw,70px);margin-block:24px}
+p{margin-bottom:24px;max-width:62ch;color:#d5d5db}
+ol{margin:35px 0}
+li h2{font-size:24px}
+a{overflow-wrap:anywhere}
+main .cta{margin:0 0 20px}
+small{font-size:16px}
+.prep{font-size:16px;color:var(--aqua)}
 </style>
 </head>
 <body>
-<section class="section sheet sheet--dark glow-close" style="min-height:80vh;display:flex;align-items:center">
-  <div class="proof-close" style="margin-top:0;padding-top:0;border-top:0">
-    <h1 class="title steel">You’re in. Now send me your video.</h1>
-    <p class="lead" data-plan-copy>Payment received. Send the video and your 5 captioned clips arrive by email in 3 days or less.</p>
-    <ol class="send-steps">
-      <li><strong>01</strong><span>Upload your video to Google Drive, Dropbox, WeTransfer or YouTube (unlisted is fine). Set the link so anyone with it can view.</span></li>
-      <li><strong>02</strong><span>Email the link to <a href="mailto:hello@brandonhuston.com?subject=My%20video%20for%20clips">hello@brandonhuston.com</a> from the email you used at checkout.</span></li>
-      <li><strong>03</strong><span>Optional: add timestamps or topics you want in the clips. If you don’t, I pick the five strongest moments.</span></li>
-    </ol>
-    <div class="btn-row" style="justify-content:center">
-      <a class="btn btn-primary" href="mailto:hello@brandonhuston.com?subject=My%20video%20for%20clips">Email my video link</a>
-      <a class="btn btn-ghost" href="/">Back to brandonhuston.com</a>
-    </div>
-  </div>
-</section>
+<main>
+<a class="brand" href="/content/"><img src="/assets/img/about/brandon-coffee-shop-720.webp" width="40" height="40" alt="">Brandon Huston</a>
+<h1>Send me your <em>recording.</em></h1>
+<p>Once Stripe confirms your payment, send the link from the email address you used at checkout. If you’re unsure whether you paid, email me before trying again.</p>
+<ol>
+<li><h2>Share a recording I can open.</h2><p>Use a Google Drive or Dropbox link, or an unlisted YouTube video. For private files, give <a href="mailto:hello@brandonhuston.com">hello@brandonhuston.com</a> access to just that recording. I need to be able to download it. Only send material you have permission to use.</p></li>
+<li><h2>Tell me who should watch.</h2><p>Include your audience and where you plan to post. Mention anything to leave out. Add timestamps if you have favorites, or leave the selection to me.</p></li>
+<li><h2>Look for the clips in your inbox.</h2><p data-plan-copy>For the five-clip order, I’ll send five captioned vertical videos within three days of receiving an accessible recording for your paid order. You have up to two rounds of revisions.</p></li>
+</ol>
+<a class="cta" href="mailto:hello@brandonhuston.com?subject=My%20recording%20for%20captioned%20clips&amp;body=Recording%20link%3A%20%0D%0AWho%20should%20watch%3A%20%0D%0AWhere%20I%20plan%20to%20post%3A%20%0D%0ATopics%20or%20timestamps%20to%20include%3A%20%0D%0AWhat%20to%20leave%20out%3A%20">Email my recording link ↗</a>
+<p><small>If your email app doesn’t open, send the link and notes to <a href="mailto:hello@brandonhuston.com">hello@brandonhuston.com</a>. Keep payment details out of your email.</small></p>
+<a class="prep" href="/content/one-recording.pdf">Download the free worksheet (PDF)</a>
+</main>
 <script>
-  if (/[?&]plan=monthly\b/.test(location.search)) {
-    var p = document.querySelector('[data-plan-copy]');
-    if (p) p.textContent = 'Payment received. Your unlimited plan is active. Send each video the same way, and its captioned clips arrive by email in 3 days or less.';
-  }
+if(new URLSearchParams(location.search).get('plan')==='monthly'){
+ document.querySelector('[data-plan-copy]').textContent='For an active monthly plan, send each recording this way. I’ll email your captioned clips within three days of getting access.';
+}
 </script>
 </body>
 </html>

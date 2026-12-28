@@ -15,14 +15,15 @@
 <meta name="theme-color" content="#0a0c0f">
 <link rel="icon" href="/logo-mark.png">
 <link rel="preload" href="plus-jakarta-sans-latin.woff2?v=3e017ac" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="page.css?v=3e017ac">
-<script defer src="page.js?v=3e017ac"></script>
+<link rel="stylesheet" href="page.css?v=coach2">
+<script defer src="inquiry.js?v=coach2"></script>
+<script defer src="page.js?v=coach2"></script>
 </head>
 <body>
 <div class="top">
 <header class="wrap">
   <a class="brand" href="#demo"><img src="/assets/img/about/brandon-coffee-shop-720.webp" alt="" width="40" height="40">Brandon Huston</a>
-  <a class="cta" href="#contact">Work with me <span aria-hidden="true">↘</span></a>
+  <a class="cta" href="#options">Work with me <span aria-hidden="true">↘</span></a>
 </header>
 <main>
 <section class="wrap demo" id="demo" aria-labelledby="headline">
@@ -39,6 +40,7 @@
    <button type="button" id="t-carousel" role="tab" aria-selected="false" aria-controls="carousel" tabindex="-1">Carousel</button>
    <button type="button" id="t-post" role="tab" aria-selected="false" aria-controls="post" tabindex="-1">Text post</button>
   </div>
+  <a class="worksheet" href="one-recording.pdf" target="_blank" rel="noopener">Get the free worksheet <span>Fillable PDF ↗</span></a>
  </div>
  <div class="stage">
   <section role="tabpanel" id="source" aria-labelledby="t-source" tabindex="0" hidden>
@@ -96,14 +98,33 @@
    </article>
   </section>
  </div>
- <noscript><style>.controls,.caption{display:none}</style><p>Email <a href="mailto:hello@brandonhuston.com">hello@brandonhuston.com</a> to talk about your recordings.</p></noscript>
+ <noscript><style>.tabs,.select,.caption{display:none}</style><p>Email <a href="mailto:hello@brandonhuston.com">hello@brandonhuston.com</a> to talk about your recordings.</p></noscript>
 </section>
 </main>
 </div>
 
+<section class="wrap" id="options" aria-labelledby="options-title">
+ <h2 id="options-title">What can I make <em>for you?</em></h2>
+ <div class="options-grid">
+  <div>
+   <h3>The mix you just saw</h3>
+   <p>A Reel your audience can hear, a carousel they can save and a written post they can use. Tell me about your recording and where you want to share it.</p>
+   <p>I’ll email a quote with the exact posts, price, timing and revisions. You decide before you pay.</p>
+   <a class="cta" href="#contact">Request a quote <span aria-hidden="true">↘</span></a>
+  </div>
+  <div>
+   <h3>Five captioned clips <strong>$95 USD</strong></h3>
+   <p>One long video turned into five vertical videos. Clips only. You get up to two rounds of revisions.</p>
+   <p>After checkout, email your recording link to <a href="mailto:hello@brandonhuston.com">hello@brandonhuston.com</a>. I’ll deliver your clips by email within three days of getting access.</p>
+   <a class="cta buy" href="https://buy.stripe.com/7sYeVd6Xa4u9gJ047kcQU0x">Buy 5 clips for $95 <span aria-hidden="true">↗</span></a>
+   <p class="terms">Stripe checkout under MSP Enterprises. Single payment.</p>
+   <a class="returning" href="/clips/thanks/">Already paid? Send your recording →</a>
+  </div>
+ </div>
+</section>
 <section class="wrap work" aria-labelledby="process">
  <div>
-  <h2 id="process">What I’d do <br>with <em>yours.</em></h2>
+  <h2 id="process">How I’d make <br>posts from <em>yours.</em></h2>
   <a class="story" href="https://www.instagram.com/p/Dhgam6-nxqA/">How one coach’s Q&amp;A became 10 pieces of content ↗</a>
  </div>
  <ol>
@@ -115,8 +136,9 @@
 <section class="contact" id="contact" aria-labelledby="inquiry">
  <div class="wrap grid">
   <div class="address">
-   <h2 id="inquiry">What have you<br>already recorded?</h2>
-   <p>I’ll read your message and email you about what I’d take off your plate, what it would cost and how we could start.</p>
+   <h2 id="inquiry">Get a quote for<br>your recording.</h2>
+   <p>Tell me what you’ve recorded and what you want to hand off. I’ll email you the scope, price and delivery date before we start.</p>
+   <p class="direct">You can also <a href="mailto:hello@brandonhuston.com?subject=Quote%20for%20my%20recording">email me for a quote</a>.</p>
    <p class="direct">Prefer to talk? <a href="https://cal.com/brandon-huston/fitcall20min">Book a free 20-minute fit call&nbsp;↗</a></p>
   </div>
   <form hidden id="inquiry-form" method="post">
@@ -128,20 +150,21 @@
    <label>Link to a public recording <span>(optional)</span><input type="url" name="recording" maxlength="1000" placeholder="https://" inputmode="url" aria-describedby="privacy"></label>
    <p id="privacy" class="hint">Public links only. Leave private client calls and names out of your message.</p>
    <label>What would you like me to take off your plate?<textarea name="help" required maxlength="3000" rows="3" placeholder="I have 40 podcast episodes and no time to turn them into clips."></textarea></label>
-   <div hidden><label>Website<input type="text" autocomplete="off" name="website" tabindex="-1"></label></div>
-   <button class="cta" type="submit">Send my inquiry <span aria-hidden="true">↗</span></button>
-   <p class="hint">I’ll use your details to respond to this inquiry. No mailing list.</p>
+   <div hidden><label>Website<input type="text" autocomplete="off" name="verification_extra" aria-hidden="true" tabindex="-1"></label></div>
+   <button class="cta" type="submit">Request my quote <span aria-hidden="true">↗</span></button>
+   <p class="hint">I’ll use your details to reply to your request. You won’t be added to a mailing list.</p>
    <p id="error" hidden role="alert"><span></span> You can also email <a href="mailto:hello@brandonhuston.com">hello@brandonhuston.com</a>.</p>
   </form>
   <div hidden id="success" tabindex="-1" role="status">
    <h3>Thanks, I’ve got your message.</h3>
-   <p>You’re all set. I’ll follow up by email. If you’d like to talk through a recording together, you can pick a time now.</p>
+   <p>I’ll follow up by email. You haven’t been charged. If you’d like to talk through a recording together, you can pick a time now.</p>
    <a class="cta" href="https://cal.com/brandon-huston/fitcall20min">Book a fit call <span aria-hidden="true">↗</span></a>
+   <p><a href="one-recording.pdf" target="_blank" rel="noopener">Get the free worksheet ↗</a></p>
   </div>
  </div>
 </section>
 <footer class="wrap">
- <div><h3>Want to do this yourself?</h3><p>Learn how to use AI to write in your own voice.</p></div>
+ <div><h3>Want to do this yourself?</h3><p>Join free, then open “Teach AI to write like you” in the classroom. You can use the worksheet above without joining.</p></div>
  <a href="https://www.skool.com/abundanc3alch3my-with-brandon-1175/about">Join my free Skool group ↗</a>
 </footer>
 </body>
