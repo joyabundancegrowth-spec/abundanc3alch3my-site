@@ -4,12 +4,19 @@ const tabs = [...document.querySelectorAll('[role="tab"]')];
 document.querySelectorAll('video').forEach(video => {
   const button = video.parentElement.querySelector('button');
   const playLabel = button.textContent;
+  function mediaError() {
+    button.textContent = 'Use video controls';
+  }
+  video.querySelector('source')?.addEventListener('error', mediaError);
+  video.addEventListener('error', mediaError);
   video.onplay = () => {button.textContent = 'Pause';};
-  video.onpause = () => {button.textContent = playLabel;};
+  video.onpause = () => {if (!video.error) button.textContent = playLabel;};
   button.onclick = () => {
     if (!video.paused) return video.pause();
     video.scrollIntoView({block:'nearest'});
-    video.play().catch(() => {button.textContent = 'Use video controls';});
+    video.play().catch(error => {
+      if (error.name !== 'AbortError') mediaError();
+    });
   };
 });
 const deck = $('.deck');
