@@ -1,5 +1,5 @@
-@font-face{font-family:Jakarta;src:url(plus-jakarta-sans-latin.woff2) format('woff2');font-weight:200 800;font-display:swap}
-@font-face{font-family:DM;src:url(dm-sans-latin.woff2) format('woff2');font-weight:100 1000;font-display:swap}
+@font-face{font-family:Jakarta;src:url(plus-jakarta-sans-latin.woff2?v=3e017ac) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:DM;src:url(dm-sans-latin.woff2?v=3e017ac) format('woff2');font-weight:100 1000;font-display:swap}
 :root{--night:#0a0c0f;--bone:#f4f0e8;--pink:#ff1f8f;--aqua:#14e0d0;--line:#ffffff32;--muted:#bfc1c9;--head:Jakarta,Arial,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:1rem}
