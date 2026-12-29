@@ -1,0 +1,182 @@
+/* First Offer Kit: Armancio Dulce brand theme (the main sales page since Dec 11).
+   Loaded by /first-offer-kit/ (body.fok-brand) on top of sales.css.
+   Source of the colours: the Armancio Dulce "Sunlit Contour Field" kit, branding/type-and-color.md (current for Abundance Alchemy since 2026-11-19).
+     Hot pink #FF1F8F   Turquoise #14E0D0   Bone #F4F0E8   Night #0A0C0F
+     Pink on light #E0157F   Turquoise on light #0DA89E   Chartreuse #C6F53A (one small chip only)
+   Rule from Brandon: the backgrounds stay neutral (dark and light). Pink and turquoise are accents only.
+   Contrast notes: Night text on hot pink is 5.4:1 (white on hot pink is only 3.6:1, so buttons use Night text).
+   Pink on light surfaces uses #E0157F, and only for large headline words or white-card text. Turquoise on light is never used for text.
+   To retire the variant, delete first-offer-kit/brand/, this file, and the brand test in worker/test/funnel.test.js. */
+body.fok-brand{--pink:#FF1F8F;--turq:#14E0D0;--bone:#F4F0E8;--night:#0A0C0F;--pink-l:#E0157F;--turq-l:#0DA89E;--chart:#C6F53A;--orange:#FF1F8F;--blue:#14E0D0}
+
+/* Neutral charcoal in place of the saturated blue in the hero and footer gradient (a neutral, not a brand colour). */
+/* Armancio Dulce dark background (Dec 11): replaces the blue gradient. Night base with a very faint smoked-plum glow
+   at the top right and a very faint obsidian-teal glow at the bottom left. The glows are soft radial fades of the brand
+   pink and turquoise at low opacity, not a blend between the two brand colours, and the background stays dark. */
+body.fok-brand .gradient-navy{background-color:#0A0C0F;background-image:radial-gradient(ellipse 75% 55% at 92% 0%,rgba(255,31,143,.09),rgba(255,31,143,0) 62%),radial-gradient(ellipse 70% 55% at 4% 100%,rgba(20,224,208,.07),rgba(20,224,208,0) 62%),linear-gradient(180deg,#111216 0%,#0A0C0F 55%,#0C0D10 100%)}
+
+/* Focus ring: turquoise on dark, Night on light surfaces. */
+body.fok-brand a:focus-visible,body.fok-brand button:focus-visible,body.fok-brand summary:focus-visible,body.fok-brand input:focus-visible{outline-color:var(--turq)}
+body.fok-brand .light-section :focus-visible,body.fok-brand .offer-card:not(.offer-card-dark) :focus-visible,body.fok-brand .included-sidebar :focus-visible,body.fok-brand .method-paper :focus-visible,body.fok-brand #checkout-dialog :focus-visible,body.fok-brand .sample-offer :focus-visible{outline-color:var(--night)}
+
+/* Links: underline in turquoise, hover turquoise on dark and pink on light. */
+body.fok-brand a{text-decoration-color:var(--turq)}
+body.fok-brand a:not(.buy-button):hover{color:var(--turq)}
+body.fok-brand .light-section a:not(.buy-button):hover,body.fok-brand .offer-card:not(.offer-card-dark) a:not(.buy-button):hover,body.fok-brand .included-sidebar a:hover,body.fok-brand .method-paper a:hover,body.fok-brand #checkout-dialog a:hover{color:var(--pink-l);text-decoration-color:var(--pink-l)}
+body.fok-brand .light-section a,body.fok-brand .offer-card:not(.offer-card-dark) a,body.fok-brand .included-sidebar a,body.fok-brand .method-paper a,body.fok-brand #checkout-dialog a{text-decoration-color:var(--pink-l)}
+body.fok-brand .sales-footer nav a{color:var(--turq)}
+body.fok-brand .sales-footer nav a:hover{color:var(--pink)}
+body.fok-brand .sales-wordmark span{color:var(--turq)}
+
+/* Primary buttons: hot pink with Night text, turquoise on hover. */
+body.fok-brand .buy-button{background:var(--pink);color:var(--night);box-shadow:0 4px 0 var(--pink-l)}
+body.fok-brand .buy-button:hover{background:var(--turq);box-shadow:0 4px 0 var(--turq-l)}
+body.fok-brand .buy-button small{color:var(--night)}
+
+/* Eyebrows, labels and badges: turquoise on dark. */
+body.fok-brand .eyebrow{border-color:var(--turq);background:#14e0d01a;color:var(--turq)!important;box-shadow:none}
+body.fok-brand .step-badge{color:var(--turq)}
+body.fok-brand .content-card small,body.fok-brand .intro-prompt-list small,body.fok-brand .prompt-cover span,body.fok-brand .prompt-detail .detail-label,body.fok-brand .prompt-guide>.small-label,body.fok-brand .sample-section>.small-label,body.fok-brand .example-conversation .small-label,body.fok-brand .bump-detail-grid .small-label,body.fok-brand .access-detail>.small-label,body.fok-brand .guarantee-panel .small-label,body.fok-brand .intro-prompt-list>.small-label{color:var(--turq)}
+body.fok-brand .timeline-tag{background:var(--night);border-color:var(--chart);color:var(--chart)}
+body.fok-brand .included-tag{background:#14e0d01f;color:var(--turq)}
+body.fok-brand .sidebar-card small{color:var(--pink-l)}
+body.fok-brand .sidebar-card .included-tag{background:#eef1f8;color:var(--night)}
+body.fok-brand .author-story .small-label{color:var(--night)}
+
+/* Timeline: turquoise line, alternating turquoise and pink dots. */
+body.fok-brand .timeline{border-left-color:var(--turq)}
+body.fok-brand .timeline-section{border-block-color:#14e0d073}
+body.fok-brand .timeline-step::before{background:var(--turq);box-shadow:0 0 0 6px #14e0d033}
+body.fok-brand .timeline-step:nth-child(2)::before{background:var(--pink);box-shadow:0 0 0 6px #ff1f8f33}
+body.fok-brand .timeline-step:nth-child(3)::before{background:var(--turq);box-shadow:0 0 0 6px #14e0d033}
+body.fok-brand .timeline-step:nth-child(4)::before{background:var(--pink);box-shadow:0 0 0 6px #ff1f8f33}
+
+/* Light surfaces: bone ground, pink-on-light for headline accents and checks. */
+body.fok-brand .light-section{background:var(--bone)}
+body.fok-brand .meaning-section{background:var(--bone)}
+body.fok-brand .why-now{background:var(--bone)}
+body.fok-brand .light-section h2 span,body.fok-brand .light-section h3 span,body.fok-brand .method-paper h2 span,body.fok-brand .method-step h3>span,body.fok-brand .offer-card:not(.offer-card-dark) h3 span,body.fok-brand .meaning-section h2 span,body.fok-brand .meaning-section h3 span{color:var(--pink-l)}
+body.fok-brand .check-list li::before{color:var(--pink-l)}
+body.fok-brand .number-square{background:var(--pink-l);color:#fff}
+body.fok-brand .meaning-row blockquote{background:#0a0c0f0f;box-shadow:inset 4px 0 0 var(--turq-l)}
+body.fok-brand .method-paper{box-shadow:none}
+
+/* Cards: turquoise highlight borders, no glows. */
+body.fok-brand .offer-card{border-color:var(--turq);box-shadow:0 0 0 4px #14e0d033}
+body.fok-brand .offer-card-dark{border-color:var(--turq);box-shadow:none}
+body.fok-brand .included-sidebar{border-color:var(--turq);box-shadow:0 0 0 4px #14e0d033}
+body.fok-brand .cta-strip{border-color:var(--turq)}
+body.fok-brand .content-card{background:#14151B;border-color:#14e0d080}
+body.fok-brand .extras-grid .content-card{background:#14151B;border-color:#ff1f8f99}
+body.fok-brand .sidebar-card{background:transparent;border:0;border-bottom:1px solid #d4d7df}
+body.fok-brand .sidebar-card:last-child{border-bottom:0}
+body.fok-brand .example-conversation{border-color:#14e0d080}
+body.fok-brand .prompt-cover{border-color:#14e0d080}
+body.fok-brand .access-detail{border-color:#14e0d080}
+body.fok-brand .objection h3{border-color:#14e0d066}
+body.fok-brand .guarantee-terms{border-color:#14e0d066}
+body.fok-brand .product-scene img,body.fok-brand .product-scene.cover img{border-color:#14e0d066}
+body.fok-brand .flow-stack>div{border-color:var(--turq);background:#0d1725;box-shadow:none}
+body.fok-brand .flow-stack>div:nth-of-type(2){border-color:var(--pink);background:#0d1725}
+body.fok-brand .flow-stack>div:nth-of-type(3){border-color:var(--chart);background:#0d1725}
+body.fok-brand .flow-stack i{color:var(--turq)}
+body.fok-brand .honest-limit{border-color:var(--pink);box-shadow:0 0 0 4px #ff1f8f33}
+body.fok-brand .output-note{border-left-color:var(--pink)}
+body.fok-brand .contents-price{border-color:var(--turq);box-shadow:none}
+body.fok-brand .contents-price>div:last-child{background:var(--night);border-color:var(--pink)}
+body.fok-brand .contents-price b,body.fok-brand .bump-detail-price{color:var(--pink)}
+body.fok-brand .faq-list summary::after{border-color:var(--turq);color:var(--turq)}
+body.fok-brand .faq-list details[open] summary::after{background:var(--turq);color:var(--night)}
+body.fok-brand .discovery-list li::before{color:var(--turq)}
+body.fok-brand .pause{color:var(--turq)}
+body.fok-brand .footer-avatar{border-color:var(--pink)}
+
+body.fok-brand .bump-detail-grid [data-compare]{color:#b6c9e2}
+
+/* The sample offer is a document on a bone sheet with a pink rule. */
+body.fok-brand .sample-offer{background:var(--bone);border-color:#0a0c0f38}
+body.fok-brand .sample-offer header{border-bottom-color:var(--pink-l)}
+body.fok-brand .sample-offer header>span{color:#0a0c0fb8}
+body.fok-brand .sample-offer h4{color:var(--night)}
+body.fok-brand .sample-offer footer{border-top-color:#0a0c0f38;color:#0a0c0fb8}
+
+/* Checkout dialog. */
+body.fok-brand .checkout-steps .contact-step{color:var(--night)}
+body.fok-brand .checkout-steps .contact-step b{background:var(--pink);color:var(--night)}
+body.fok-brand #checkout-dialog:has(#payment-step:not([hidden])) .contact-step{color:#788194}
+body.fok-brand #checkout-dialog:has(#payment-step:not([hidden])) .contact-step b{background:#e4e7ef;color:#788194}
+body.fok-brand #checkout-dialog:has(#payment-step:not([hidden])) .card-step{color:var(--night)}
+body.fok-brand #checkout-dialog:has(#payment-step:not([hidden])) .card-step b{background:var(--pink);color:var(--night)}
+body.fok-brand .fok-consent input,body.fok-brand .fok-bump input{accent-color:var(--pink-l)}
+body.fok-brand .fok-bump{background:#fff;border-color:var(--turq-l)}
+body.fok-brand .fok-bump:has(input:checked){background:var(--bone);border-color:var(--pink-l)}
+body.fok-brand .bump-eyebrow{color:#0a0c0fb8}
+
+/* Dark surfaces (Dec 11): the brand page drops the navy-blue backgrounds, cards and borders it inherited.
+   Sections use the Night charcoal above or flat Night-family charcoal. Cards are neutral obsidian/charcoal
+   (#14151B, #181A22, #1D1F28) with light neutral borders. Muted text on dark is warm neutral grey, never steel blue.
+   Light sections, white cards and the checkout dialog stay light. The original /first-offer-kit/ is not affected. */
+body.fok-brand{background:#0A0C0F;--ink:#F4F0E8;--muted:#C4C0B8;--ad-line:rgba(255,255,255,.12);--ad-line-strong:rgba(255,255,255,.2);--ad-card:#14151B;--ad-card-2:#181A22;--ad-card-3:#1D1F28;--ad-muted:#C4C0B8;--ad-soft:#B9B5AD}
+body.fok-brand .sales-header{background:#0A0C0F}
+body.fok-brand .method-section,body.fok-brand .cta-section,body.fok-brand .timeline-section,body.fok-brand .faq-section,body.fok-brand .guarantee-section{background-color:#0C0D10;background-image:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(255,255,255,.025),rgba(255,255,255,0) 70%)}
+body.fok-brand .proof-section,body.fok-brand .bump-details{background:#0A0C0F}
+body.fok-brand .timeline-section{border-block-color:var(--ad-line)}
+body.fok-brand .faq-section{border-top-color:var(--ad-line)}
+
+/* Dark cards and panels */
+body.fok-brand .offer-card-dark{background:var(--ad-card-2)}
+body.fok-brand .cta-strip{background:#0E0F13;border-color:var(--ad-line-strong)}
+body.fok-brand .choice-card{background:var(--ad-card-2);border-color:var(--ad-line)}
+body.fok-brand .content-card,body.fok-brand .extras-grid .content-card{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .extras-grid .content-card{border-color:rgba(255,31,143,.4)}
+body.fok-brand .sidebar-card{background:transparent}
+body.fok-brand .included-tag{background:rgba(255,255,255,.07)}
+body.fok-brand .sidebar-card .included-tag{background:#eef1f8}
+body.fok-brand .flow-stack>div,body.fok-brand .flow-stack>div:nth-of-type(2),body.fok-brand .flow-stack>div:nth-of-type(3){background:var(--ad-card)}
+body.fok-brand .contents-price{background:#0E0F13}
+body.fok-brand .faq-list details{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .faq-list summary::after{background:var(--ad-card-3)}
+body.fok-brand .faq-list details[open] summary::after{background:var(--turq);color:var(--night)}
+body.fok-brand .intro-prompt-list{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .intro-prompt-list>a{border-top-color:var(--ad-line)}
+body.fok-brand .example-conversation{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .output-grid article{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .prompt-detail{border-bottom-color:var(--ad-line)}
+body.fok-brand .prompt-cover{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .prompt-cover>div{background:var(--ad-card-2)}
+body.fok-brand .prompt-questions{background:var(--ad-card-2);border-color:var(--ad-line)}
+body.fok-brand .output-note{background:var(--ad-card-3)}
+body.fok-brand .prompt-detail .save-step{border-top-color:var(--ad-line)}
+body.fok-brand .client-testimonial{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .light-section .client-testimonial{background:#fff;border-color:#d9d6cf;box-shadow:0 16px 30px rgba(10,12,15,.08)}
+body.fok-brand .bump-detail-grid>article{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .access-detail{background:var(--ad-card);border-color:var(--ad-line)}
+body.fok-brand .access-list article{border-top-color:var(--ad-line)}
+body.fok-brand .access-detail .access-readiness{border-top-color:var(--ad-line)}
+body.fok-brand .objection h3{border-color:var(--ad-line-strong)}
+body.fok-brand .guarantee-terms{border-color:var(--ad-line)}
+body.fok-brand .policy-preview{border-top-color:var(--ad-line)}
+body.fok-brand .trust-strip{background:#0E0F13;border-block-color:var(--ad-line)}
+body.fok-brand .product-scene img,body.fok-brand .product-scene.cover img{border-color:var(--ad-line-strong)}
+body.fok-brand #checkout-dialog::backdrop{background:rgba(10,12,15,.86)}
+body.fok-brand .comparison-card.build-way{background:linear-gradient(#1D1F28 35%,#1f4a2a)}
+
+/* Muted and secondary text on dark surfaces: warm neutral instead of steel blue */
+body.fok-brand .sales-header p span,body.fok-brand .step-badge span,body.fok-brand .strip-note,body.fok-brand .timeline-step p,body.fok-brand .choice-card p,body.fok-brand .content-card p,body.fok-brand .flow-stack span,body.fok-brand .contents-price p,body.fok-brand .contents-fine,body.fok-brand .faq-list details p,body.fok-brand .guarantee-terms,body.fok-brand .sales-footer,body.fok-brand .product-bundle figcaption,body.fok-brand .product-scene figcaption,body.fok-brand .real-scene figcaption,body.fok-brand .intro-prompt-list>p:last-child,body.fok-brand .output-grid p,body.fok-brand .prompt-detail .save-step,body.fok-brand .client-testimonial figcaption,body.fok-brand .bump-detail-grid>article>small,body.fok-brand .bump-independence,body.fok-brand .access-list p,body.fok-brand .access-detail .access-readiness,body.fok-brand .trust-strip p,body.fok-brand .offer-card-dark .card-foot,body.fok-brand .offer-card-dark .product-bundle figcaption,body.fok-brand .prompt-cover small,body.fok-brand .example-label,body.fok-brand .client-testimonial>small{color:var(--ad-muted)}
+body.fok-brand .offer-card-dark{color:#F4F0E8}
+body.fok-brand .client-testimonial{color:#F4F0E8}
+body.fok-brand .content-card{color:#F4F0E8}
+body.fok-brand .sidebar-card{color:#102544}
+body.fok-brand .sales-footer h2{color:#F4F0E8}
+body.fok-brand .light-section .real-scene figcaption,body.fok-brand .meaning-row.reverse>.product-scene figcaption{color:#4d4a45}
+body.fok-brand .light-section .client-testimonial{color:#102544}
+body.fok-brand .light-section .client-testimonial figcaption{color:#3f3d39}
+body.fok-brand .light-section .client-testimonial>small{color:#55524c}
+body.fok-brand .bump-detail-grid [data-compare]{color:var(--ad-soft)}
+body.fok-brand .comparison-card{box-shadow:0 25px 45px rgba(10,12,15,.2)}
+body.fok-brand .comparison-card>.small-label{color:#C4C0B8}
+/* The included sidebar is a white card: its text keeps the original dark colours. */
+body.fok-brand .included-sidebar .sidebar-card p{color:#4b5667}
+body.fok-brand .included-sidebar .sidebar-card .product-scene.cover figcaption{color:#62788b}
+body.fok-brand .included-sidebar .sidebar-card{color:#102544}
+body.fok-brand .offer-card:not(.offer-card-dark) .product-bundle figcaption{color:#657389}

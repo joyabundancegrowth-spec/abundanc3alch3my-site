@@ -1,0 +1,92 @@
+/* First Offer Kit funnel: Armancio Dulce brand theme for the upsell, downsell, thanks and kit pages (Dec 11).
+   Loaded after the page's own stylesheet. The shared site stylesheet (/assets/css/site.css) is not changed, so the rest of the site keeps its look.
+   Palette, same as brand.css on the sales page:
+     Night #0A0C0F   charcoal #111216   cards #14151B / #181A22   Bone #F4F0E8
+     Hot pink #FF1F8F (primary buttons, Night text)   Pink on light #E0157F   Turquoise #14E0D0 (eyebrows, links, hover, borders)
+   Backgrounds stay neutral and dark or Bone. Pink and turquoise are accents only. */
+
+/* ---------- Upsell, downsell, thanks (these pages use the shared site stylesheet) ---------- */
+body[data-fok-page]{--ground:#0A0C0F;--ground-lift:#111216;--ink:#F4F0E8;--ink-muted:#C4C0B8;--paper:#F4F0E8;--paper-ink:#0A0C0F;--paper-muted:rgba(10,12,15,.72);--paper-rule:rgba(10,12,15,.18);--dark-rule:rgba(255,255,255,.12);--magenta:#E0157F;background-color:#0A0C0F;color:#F4F0E8}
+body[data-fok-page] ::selection{background:#FF1F8F;color:#0A0C0F}
+
+/* Dark hero: Night base, a faint smoked-plum glow top right and a faint obsidian-teal glow bottom left (same as the sales page). */
+body[data-fok-page] .detail-hero{background-color:#0A0C0F;background-image:radial-gradient(ellipse 75% 55% at 92% 0%,rgba(255,31,143,.09),rgba(255,31,143,0) 62%),radial-gradient(ellipse 70% 55% at 4% 100%,rgba(20,224,208,.07),rgba(20,224,208,0) 62%),linear-gradient(180deg,#111216 0%,#0A0C0F 55%,#0C0D10 100%)}
+body[data-fok-page] .site-footer{background:#0A0C0F;border-top-color:rgba(255,255,255,.12)}
+
+/* Headings and wordmark: Bone instead of the steel grey-blue gradient. */
+body[data-fok-page] .steel,body[data-fok-page] .brand .wordmark{background-image:none;-webkit-text-fill-color:#F4F0E8;color:#F4F0E8}
+body[data-fok-page] .fok-kicker{color:#14E0D0}
+body[data-fok-page] .fok-note{color:#C4C0B8}
+body[data-fok-page] .paper .fok-note,body[data-fok-page] .paper .fok-kicker{color:rgba(10,12,15,.72)}
+body[data-fok-page] .site-footer .copy{color:#C4C0B8}
+body[data-fok-page] .site-footer .links a:hover,body[data-fok-page] .site-nav a:hover{color:#14E0D0;opacity:1}
+body[data-fok-page] .detail-price{color:#0A0C0F}
+body[data-fok-page] .fok-banner{border-color:rgba(20,224,208,.45);background:rgba(20,224,208,.06);color:#F4F0E8}
+body[data-fok-page] .nav-toggle{border-color:rgba(255,255,255,.35);color:#F4F0E8}
+
+/* Primary buttons: hot pink with Night text, turquoise on hover. */
+body[data-fok-page] .btn-primary,body[data-fok-page] .paper .btn-primary{background-image:none;background-color:#FF1F8F;color:#0A0C0F;box-shadow:0 4px 0 #E0157F;outline-color:#0A0C0F}
+body[data-fok-page] .btn-primary:hover,body[data-fok-page] .paper .btn-primary:hover{background-color:#14E0D0;color:#0A0C0F;box-shadow:0 4px 0 #0DA89E}
+body[data-fok-page] .btn-ghost{border-color:rgba(20,224,208,.6);color:#F4F0E8}
+body[data-fok-page] .btn-ghost:hover{background:rgba(20,224,208,.1);border-color:#14E0D0;color:#14E0D0}
+body[data-fok-page] :focus-visible{outline-color:#14E0D0}
+body[data-fok-page] .paper :focus-visible{outline-color:#0A0C0F}
+body[data-fok-page] .paper a:not(.btn){text-decoration-color:#E0157F}
+body[data-fok-page] .paper a:not(.btn):hover{color:#E0157F}
+body[data-fok-page] .fok-text-button:hover{color:#E0157F}
+body[data-fok-page] .fok-bump:has(input:checked){border-color:#E0157F;box-shadow:inset 0 0 0 1px #E0157F}
+body[data-fok-page] .fok-bump input,body[data-fok-page] .fok-consent input{accent-color:#E0157F}
+
+/* ---------- Kit access page ---------- */
+body.fok-kit-brand{background:#F4F0E8;color:#0A0C0F}
+body.fok-kit-brand a{color:#0A0C0F;text-decoration-color:#E0157F}
+body.fok-kit-brand a:hover{color:#E0157F}
+body.fok-kit-brand header{border-bottom-color:rgba(10,12,15,.18)}
+body.fok-kit-brand section{border-color:rgba(10,12,15,.18);border-top:3px solid #14E0D0}
+body.fok-kit-brand button{border-color:#0A0C0F;color:#0A0C0F}
+body.fok-kit-brand button:hover:not(:disabled){background:#14E0D0;border-color:#0A0C0F}
+body.fok-kit-brand button:focus-visible,body.fok-kit-brand a:focus-visible,body.fok-kit-brand textarea:focus-visible{outline-color:#0A0C0F}
+body.fok-kit-brand .video-slot{border-left-color:#E0157F;background:#fff}
+body.fok-kit-brand .finish-checklist input{accent-color:#E0157F}
+body.fok-kit-brand .prompt{background:#fff;border:1px solid rgba(10,12,15,.12)}
+
+/* Mobile: the long "Yes, add ..." button label used to run past the button edge (white-space: nowrap). Let it wrap. */
+@media (max-width: 640px) {
+  body[data-fok-page] .fok-actions .btn{white-space:normal;max-width:100%}
+}
+
+/* Downsell step numbers were 35% opacity (about 2.3:1 on Bone). Full Night keeps them readable. */
+body[data-fok-page] .paper .sequence-row .numeral{opacity:1;color:#0A0C0F}
+
+/* ---------- Thanks page: Thank You & Getting Started video slot and the two start steps (Dec 11, Skool Hobby launch) ---------- */
+/* Video slot: dark band between the hero and the Bone "What to do next" section. Charcoal frame, turquoise outline, pink play mark. */
+body[data-fok-page="thanks"] .fok-thanks-video{background:#0C0D10;color:#F4F0E8;padding:clamp(2rem,5vw,3.5rem) clamp(1.25rem,5vw,3rem);border-top:1px solid rgba(255,255,255,.08)}
+body[data-fok-page="thanks"] .fok-thanks-video .fok-offer{gap:.9rem}
+body[data-fok-page="thanks"] .fok-thanks-video .title{margin:0;color:#F4F0E8}
+body[data-fok-page="thanks"] .fok-video-frame{position:relative;width:100%;aspect-ratio:16/9;background:#111216;border:1px solid rgba(20,224,208,.45);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+body[data-fok-page="thanks"] .fok-video-frame iframe,body[data-fok-page="thanks"] .fok-video-frame video{position:absolute;inset:0;width:100%;height:100%;border:0}
+body[data-fok-page="thanks"] .fok-video-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;text-align:center;padding:1rem;background:radial-gradient(ellipse 60% 55% at 50% 45%,rgba(255,31,143,.07),rgba(255,31,143,0) 70%),#111216}
+body[data-fok-page="thanks"] .fok-video-play{width:clamp(52px,8vw,76px);aspect-ratio:1;border-radius:50%;background:#FF1F8F;box-shadow:0 0 0 6px rgba(255,31,143,.18);position:relative;margin-bottom:.4rem}
+body[data-fok-page="thanks"] .fok-video-play::after{content:"";position:absolute;left:54%;top:50%;transform:translate(-50%,-50%);border-style:solid;border-width:.55em 0 .55em .9em;border-color:transparent transparent transparent #0A0C0F;font-size:clamp(16px,2.4vw,24px)}
+body[data-fok-page="thanks"] .fok-video-label{margin:0;font-family:var(--kanit);font-weight:500;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(1rem,2.2vw,1.35rem);color:#F4F0E8}
+body[data-fok-page="thanks"] .fok-video-note{margin:0;font-family:var(--newsreader);font-size:1rem;color:#C4C0B8}
+
+/* Start steps on Bone: Step 1 Skool (pink primary button), Step 2 instant kit access (outlined Night button). */
+body[data-fok-page="thanks"] .fok-start-step{display:flex;flex-direction:column;gap:.6rem;padding:1rem 1.1rem;border:1px solid rgba(10,12,15,.14);border-radius:12px;background:#fff}
+body[data-fok-page="thanks"] #thanks-step-skool{border-left:4px solid #FF1F8F}
+body[data-fok-page="thanks"] #thanks-step-instant{border-left:4px solid #14E0D0}
+body[data-fok-page="thanks"] .fok-step-label{margin:0;font-family:var(--kanit);font-weight:500;text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;color:#E0157F}
+body[data-fok-page="thanks"] .fok-start-step h4{margin:0;font-family:var(--kanit);font-weight:500;font-size:1.15rem;line-height:1.3;color:#0A0C0F}
+body[data-fok-page="thanks"] .fok-start-step strong{color:#0A0C0F}
+body[data-fok-page="thanks"] .fok-start-step .btn{align-self:flex-start;white-space:normal;max-width:100%}
+body[data-fok-page="thanks"] .paper .btn-ghost-paper{color:#0A0C0F;border-color:#0A0C0F}
+body[data-fok-page="thanks"] .paper .btn-ghost-paper:hover{background:#0A0C0F;color:#F4F0E8}
+
+/* ---------- Thanks page: vertical 9:16 Thank You & Getting Started video (Dec 11, Brandon recorded portrait) ---------- */
+body[data-fok-page="thanks"] .fok-thanks-video .fok-video-frame{width:100%;max-width:360px;margin:0 auto;aspect-ratio:9/16;border-radius:18px;border:1px solid rgba(20,224,208,.55);background:#0A0C0F}
+body[data-fok-page="thanks"] .fok-thanks-video .fok-video-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0A0C0F;display:block}
+body[data-fok-page="thanks"] .fok-thanks-video .fok-kicker,
+body[data-fok-page="thanks"] .fok-thanks-video .title{text-align:center}
+@media (max-width:480px){
+  body[data-fok-page="thanks"] .fok-thanks-video .fok-video-frame{max-width:min(100%,320px,calc((100svh - 7rem) * 9 / 16));border-radius:16px}
+}

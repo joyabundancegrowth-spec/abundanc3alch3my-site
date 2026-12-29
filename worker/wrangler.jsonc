@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "brandonhuston-first-offer-kit",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-09",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+  // Preview Worker only. Do not add a route on brandonhuston.com until launch.
+  // Static files come from the site repo so a workers.dev preview can serve the funnel and the API together.
+  "assets": {
+    "directory": "..",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "PURCHASES",
+      // Replace with the id from `npx wrangler kv namespace create PURCHASES` before any deploy.
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  // One ledger object per order serializes payment writes. One roster object reserves Sprint seats before a charge.
+  "durable_objects": {
+    "bindings": [
+      { "name": "ORDER_LEDGER", "class_name": "OrderLedger" },
+      { "name": "SPRINT_ROSTER", "class_name": "SprintRoster" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["OrderLedger", "SprintRoster"] }
+  ]
+}
