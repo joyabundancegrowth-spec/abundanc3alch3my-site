@@ -3,43 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Send your recording | Brandon Huston</title>
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="How to send your recording after buying captioned clips from Brandon Huston.">
-<link rel="canonical" href="https://brandonhuston.com/clips/thanks/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src https://hello.brandonhuston.com">
+<meta name="theme-color" content="#0a0c0f">
+<title>Send your recording | Brandon Huston</title>
 <link rel="icon" href="/logo-mark.png">
-<link rel="stylesheet" href="/content/page.css?v=coach2">
-<style>
-main{max-width:740px;width:89%;margin:clamp(32px,6vw,80px) auto}
-h1{font-size:clamp(40px,6.5vw,70px);margin-block:24px}
-p{margin-bottom:24px;max-width:62ch;color:#d5d5db}
-ol{margin:35px 0}
-li h2{font-size:24px}
-a{overflow-wrap:anywhere}
-main .cta{margin:0 0 20px}
-small{font-size:16px}
-.prep{font-size:16px;color:var(--aqua)}
-</style>
+<link rel="stylesheet" href="/clips/thanks/recording.css?v=1">
+<script defer src="/clips/thanks/recording.js?v=1"></script>
 </head>
 <body>
+<header>
+  <a class="brand" href="/content/"><img src="/assets/img/about/brandon-coffee-shop-720.webp" alt="" width="40" height="40">Brandon Huston</a>
+  <a href="mailto:hello@brandonhuston.com?subject=Help%20with%20my%20recording">Need help?</a>
+</header>
 <main>
-<a class="brand" href="/content/"><img src="/assets/img/about/brandon-coffee-shop-720.webp" width="40" height="40" alt="">Brandon Huston</a>
-<h1>Send me your <em>recording.</em></h1>
-<p>Once Stripe confirms your payment, send the link from the email address you used at checkout. If you’re unsure whether you paid, email me before trying again.</p>
-<ol>
-<li><h2>Share a recording I can open.</h2><p>Share the original file with downloading enabled through Google Drive or Dropbox. If it’s on your YouTube channel, get your own video file from YouTube Studio first. For private files, give <a href="mailto:hello@brandonhuston.com">hello@brandonhuston.com</a> access to just that recording. Only send material you have permission to use.</p></li>
-<li><h2>Tell me who should watch.</h2><p>Include your audience and where you plan to post. Mention anything to leave out. Add timestamps if you have favorites, or leave the selection to me.</p></li>
-<li><h2>Look for the clips in your inbox.</h2><p data-plan-copy>For the five-clip order, I’ll send five captioned vertical videos within three days of receiving an accessible recording for your paid order. You have up to two rounds of revisions.</p></li>
-</ol>
-<a class="cta" href="mailto:hello@brandonhuston.com?subject=My%20recording%20for%20captioned%20clips&amp;body=Recording%20link%3A%20%0D%0AWho%20should%20watch%3A%20%0D%0AWhere%20I%20plan%20to%20post%3A%20%0D%0ATopics%20or%20timestamps%20to%20include%3A%20%0D%0AWhat%20to%20leave%20out%3A%20">Email my recording link ↗</a>
-<p><small>If your email app doesn’t open, send the link and notes to <a href="mailto:hello@brandonhuston.com">hello@brandonhuston.com</a>. Keep payment details out of your email.</small></p>
-<a class="prep" href="/content/one-recording.pdf">Download the free worksheet (PDF)</a>
+  <section class="intro">
+    <p class="label" id="package">Five captioned clips</p>
+    <h1 id="title">Send me your <em>recording.</em></h1>
+    <p class="lead" id="intro">Once Stripe confirms your payment, check the inbox for the email address you used at checkout. I’ll send you a private upload link.</p>
+    <p class="order" id="order" hidden></p>
+  </section>
+  <div class="panel">
+    <div role="status" id="status"></div>
+    <section id="recover" hidden>
+      <h2>Missing your link?</h2>
+      <p>Give it a minute or two and check spam. If the email hasn’t arrived, request another link below.</p>
+      <form id="recovery">
+        <label for="email">Email used at checkout</label>
+        <input type="email" id="email" name="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+        <button type="submit">Email my upload link</button>
+        <p role="alert" class="error" hidden></p>
+      </form>
+      <p class="hint">If you’re unsure whether you paid, contact me before paying again.</p>
+    </section>
+    <section id="requested" hidden>
+      <h2>Check your inbox.</h2>
+      <p>If there’s a matching paid order, a link will go to that email address. Check spam too.</p>
+      <button type="button" id="change" class="link">Use a different email</button>
+    </section>
+    <form id="upload" hidden autocomplete="off">
+      <fieldset>
+        <legend>Choose one video</legend>
+        <label class="picker" id="picker">
+          <input type="file" id="video" required accept=".mp4,.mov,.m4v,.webm,.mkv" aria-label="Choose one video" aria-describedby="formats filename">
+          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+          </svg>
+          <strong id="filename">Choose a file<span class="desktop"> or drop it here</span></strong>
+          <span class="hint" id="formats"></span>
+        </label>
+        <p class="error" id="invalid" role="alert" hidden></p>
+        <label for="audience">Who should watch these clips?</label>
+        <input id="audience" type="text" maxlength="600" required pattern=".*\S.*" placeholder="People preparing for their first job interview">
+        <label for="platforms">Where will you post them?</label>
+        <input id="platforms" type="text" maxlength="500" required pattern=".*\S.*" placeholder="Instagram Reels and YouTube Shorts">
+        <label for="notes">Editing notes <span class="hint">(optional)</span></label>
+        <textarea id="notes" rows="3" maxlength="3000" placeholder="Include the story at 12:40. Leave out client names."></textarea>
+        <p class="hint">Add any favorite moments, timestamps or things to leave out. Otherwise I’ll pick the five strongest moments.</p>
+      </fieldset>
+      <div id="transfer" hidden>
+        <div class="row"><span id="phase" role="status">Preparing your file…</span><span id="percent"></span></div>
+        <progress max="100" value="0" aria-label="Video upload"></progress>
+        <p class="hint">Keep this page open until you see confirmation.</p>
+      </div>
+      <p role="alert" class="error" hidden></p>
+      <button type="submit">Send my recording</button>
+      <p class="hint">Only send a recording you have permission to share. Keep your original. Your file is automatically removed from upload storage after 30 days.</p>
+    </form>
+    <section id="received" hidden>
+      <svg class="check" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="24" cy="24" r="21"/><path d="m14 24 7 7 13-14"/></svg>
+      <h2>Your recording is in.</h2>
+      <p id="deadline">I’ll email your five captioned clips to the address you used at checkout within three days of receiving your recording.</p>
+      <p>You can close this page. If you need to add a note, email me with your order number.</p>
+    </section>
+    <section id="monthly" hidden>
+      <h2>Share a private link</h2>
+      <p>For an active monthly plan, share each original video through Google Drive or Dropbox. Give hello@brandonhuston.com permission to download just that recording.</p>
+      <p>Email the link from your checkout address. Include your audience, where you’ll post and anything to leave out.</p>
+      <a class="button" href="mailto:hello@brandonhuston.com?subject=My%20recording%20for%20captioned%20clips">Email my recording link</a>
+    </section>
+    <p id="fallback">If you can’t open your link, email me from your checkout address. Please leave out payment details.</p>
+  </div>
+  <aside>
+    <h2 id="details">What happens next</h2>
+    <p id="delivery">Once I have your recording for a paid order, I’ll email you five vertical clips within three days. You get up to two rounds of revisions.</p>
+    <p>Questions? <a href="mailto:hello@brandonhuston.com">hello@brandonhuston.com</a></p>
+  </aside>
 </main>
-<script>
-if(new URLSearchParams(location.search).get('plan')==='monthly'){
- document.querySelector('[data-plan-copy]').textContent='For an active monthly plan, send each recording this way. I’ll email your captioned clips within three days of getting access.';
-}
-</script>
 </body>
 </html>
